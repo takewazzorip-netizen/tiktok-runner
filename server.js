@@ -2,14 +2,13 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 const { WebSocketServer } = require('ws');
-const { WebcastPushConnection } = require('tiktok-live-connector');
+const { TikTokLiveConnection } = require('tiktok-live-connector');
 
 const app = express();
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 
 app.use(express.static(path.join(__dirname, 'public')));
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 const rooms = new Map();
 
@@ -24,13 +23,12 @@ async function ensureTikTok(u) {
   room.connecting = true;
 
   try {
-    const conn = new WebcastPushConnection(u, {
+    const conn = new TikTokLiveConnection(u, {
       processInitialData: false,
       enableExtendedGiftInfo: true
     });
     await conn.connect();
     room.tiktok = conn;
-    console.log('✅ Connected @' + u);
 
     const bcast = (m) => {
       const d = JSON.stringify(m);
@@ -40,31 +38,22 @@ async function ensureTikTok(u) {
     conn.on('like', d => bcast({ type: 'like', user: d.uniqueId, count: d.likeCount }));
     conn.on('gift', d => {
       if (d.giftType === 1 && d.repeatEnd === false) return;
-      bcast({
-        type: 'gift',
-        user: d.uniqueId,
-        giftName: d.giftName,
-        diamondCount: d.diamondCount,
-        repeatCount: d.repeatCount || 1
-      });
+      bcast({ type: 'gift', user: d.uniqueId, giftName: d.giftName, diamondCount: d.diamondCount, repeatCount: d.repeatCount || 1 });
     });
     conn.on('follow', d => bcast({ type: 'follow', user: d.uniqueId }));
     conn.on('share',  d => bcast({ type: 'share',  user: d.uniqueId }));
     conn.on('chat',   d => bcast({ type: 'comment', user: d.uniqueId, comment: d.comment }));
     conn.on('disconnected', () => { room.tiktok = null; });
   } catch (e) {
-    console.error('❌ @' + u + ':', e.message);
     room.connecting = false;
     throw e;
   }
-
   room.connecting = false;
   return room;
 }
 
 wss.on('connection', ws => {
   let username = null;
-
   ws.on('message', async raw => {
     try {
       const m = JSON.parse(raw);
@@ -72,9 +61,7 @@ wss.on('connection', ws => {
         username = m.uniqueId.replace('@', '').trim().toLowerCase();
         const room = getRoom(username);
         room.clients.add(ws);
-
         ws.send(JSON.stringify({ type: 'status', text: 'Подключение к @' + username + '...' }));
-
         try {
           await ensureTikTok(username);
           ws.send(JSON.stringify({ type: 'connected', username }));
@@ -86,7 +73,6 @@ wss.on('connection', ws => {
       ws.send(JSON.stringify({ type: 'error', message: e.message }));
     }
   });
-
   ws.on('close', () => {
     if (username && rooms.has(username)) rooms.get(username).clients.delete(ws);
   });
