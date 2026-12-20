@@ -10,45 +10,43 @@
   #game-wrap { position:relative; width:100vw; height:100vh; background:#000; overflow:hidden; }
   canvas { display:block; width:100%; height:100%; }
 
-  /* HUD */
   #hud { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; pointer-events:none; font-size:13px; font-weight:bold; text-shadow:2px 2px 0 #000; z-index:3; }
   .hud-box { background:rgba(0,0,0,.6); padding:5px 9px; border-radius:6px; border:2px solid #555; }
   #meters { color:#7fff7f; } #meters.negative { color:#ff5555; }
 
-  /* Прогресс */
   #progress-wrap { position:absolute; bottom:12px; left:14px; right:14px; height:22px; background:rgba(0,0,0,.65); border:2px solid #555; border-radius:11px; overflow:hidden; z-index:3; }
   #progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#00ff88,#00ccff); transition:width .15s; }
   #progress-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; text-shadow:1px 1px 0 #000; }
 
-  /* Лента событий */
-  #feed { position:absolute; top:52px; right:8px; width:200px; max-height:220px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
-  .feed-item { background:rgba(0,0,0,.8); padding:4px 8px; border-radius:5px; font-size:11px; border-left:3px solid #00ff88; animation:fadeIn .3s; }
+  #feed { position:absolute; top:52px; left:50%; transform:translateX(-50%); width:230px; max-height:200px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
+  .feed-item { background:rgba(0,0,0,.8); padding:4px 8px; border-radius:5px; font-size:11px; border-left:3px solid #00ff88; animation:fadeIn .3s; text-align:center; }
   .feed-item.like { border-color:#ff66cc; } .feed-item.gift { border-color:#ffcc00; }
   .feed-item.sub { border-color:#00ccff; } .feed-item.bad { border-color:#ff3333; }
   .feed-item.comment { border-color:#aaa; }
-  @keyframes fadeIn { from{opacity:0;transform:translateX(15px);} to{opacity:1;transform:none;} }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:none;} }
 
-  /* Статус */
-  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:190px; line-height:1.3; word-break:break-word; }
+  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:190px; line-height:1.3; }
   #status-bar.ok { color:#00ff88; border-color:#00aa44; } #status-bar.err { color:#ff5555; border-color:#aa2222; }
 
-  /* Боковая подсказка */
-  #guide {
-    position:absolute; left:8px; top:90px; width:150px; z-index:4;
+  /* Панели помощи/помех */
+  .side-panel {
+    position:absolute; top:90px; width:150px; z-index:4;
     background:rgba(0,0,0,.72); border:2px solid #444; border-radius:10px;
-    padding:8px 6px; display:flex; flex-direction:column; gap:6px;
-    pointer-events:none; box-shadow:0 0 12px rgba(0,0,0,.5);
+    padding:8px 6px; display:flex; flex-direction:column; gap:5px;
+    pointer-events:none;
   }
-  #guide h3 { font-size:10px; color:#00ff88; text-align:center; letter-spacing:.5px; margin-bottom:2px; }
-  .guide-row { display:flex; align-items:center; gap:6px; font-size:10px; line-height:1.2; padding:3px 4px; border-radius:5px; background:rgba(255,255,255,.04); }
-  .guide-row .ico { font-size:14px; width:18px; text-align:center; flex-shrink:0; }
-  .guide-row .txt { flex:1; color:#eee; }
-  .guide-row b { color:#00ff88; }
-  .guide-row.like b { color:#ff66cc; }
-  .guide-row.gift b { color:#ffcc00; }
-  .guide-row.sub b { color:#00ccff; }
+  #help-panel { left:8px; border-color:#1f8a3a; box-shadow:0 0 14px rgba(0,255,136,.25); }
+  #hurt-panel { right:8px; border-color:#8a1f1f; box-shadow:0 0 14px rgba(255,51,51,.25); }
+  .side-panel h3 { font-size:10px; text-align:center; letter-spacing:.4px; margin-bottom:2px; }
+  #help-panel h3 { color:#00ff88; }
+  #hurt-panel h3 { color:#ff5555; }
+  .panel-row { display:flex; align-items:center; gap:6px; font-size:10px; line-height:1.15; padding:4px 5px; border-radius:5px; background:rgba(255,255,255,.05); }
+  .panel-row .ico { font-size:15px; width:20px; text-align:center; flex-shrink:0; }
+  .panel-row .txt { flex:1; color:#eee; }
+  .panel-row b { color:#00ff88; }
+  #hurt-panel .panel-row b { color:#ff5555; }
+  .panel-row .price { color:#ffcc00; font-size:9px; display:block; }
 
-  /* Старт */
   #start-screen { position:absolute; inset:0; background:rgba(0,0,0,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; z-index:10; text-align:center; padding:14px; overflow-y:auto; }
   #start-screen h1 { font-size:19px; color:#00ff88; text-shadow:2px 2px 0 #000; line-height:1.25; }
   #start-screen p { font-size:11px; color:#aaa; max-width:330px; line-height:1.5; }
@@ -57,10 +55,25 @@
   button:active { transform:scale(.97); } button:disabled { background:#555; color:#999; }
   #status { font-size:11px; color:#ffcc00; min-height:26px; max-width:320px; }
   #reconnect-btn { position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,.75); color:#fff; border:2px solid #555; border-radius:6px; padding:5px 10px; font-size:11px; font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none; }
+  #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#0d0d0d; color:#00ff88; font-size:14px; z-index:99; }
+
+  /* Всплывающий баннер рывка */
+  #boost-banner {
+    position:absolute; top:38%; left:50%; transform:translate(-50%, -50%) scale(0.8);
+    font-size:22px; font-weight:bold; text-shadow:2px 2px 0 #000;
+    padding:8px 18px; border-radius:10px; z-index:6;
+    opacity:0; pointer-events:none; transition: opacity .25s, transform .25s;
+    white-space:nowrap;
+  }
+  #boost-banner.show { opacity:1; transform:translate(-50%, -50%) scale(1); }
+  #boost-banner.plus { color:#00ff88; background:rgba(0,60,30,.85); border:2px solid #00ff88; }
+  #boost-banner.minus { color:#ff5555; background:rgba(60,0,0,.85); border:2px solid #ff5555; }
+  #boost-banner.reset { color:#ffcc00; background:rgba(60,50,0,.85); border:2px solid #ffcc00; }
 </style>
 </head>
 <body>
 <div id="game-wrap">
+  <div id="loading">Загрузка 3D-движка...</div>
   <canvas id="game"></canvas>
 
   <div id="hud">
@@ -68,17 +81,28 @@
     <div class="hud-box" id="goal">Цель: 100 000 м</div>
   </div>
 
-  <div id="guide">
-    <h3>🎮 КАК ИГРАТЬ</h3>
-    <div class="guide-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b> = +100 м</span></div>
-    <div class="guide-row sub"><span class="ico">⭐</span><span class="txt"><b>Подписка</b> = +100 м</span></div>
-    <div class="guide-row sub"><span class="ico">🔁</span><span class="txt"><b>Репост</b> = +50 м</span></div>
-    <div class="guide-row gift"><span class="ico">🎁</span><span class="txt"><b>Подарок</b> = +50..500 м</span></div>
-    <div class="guide-row comment"><span class="ico">💬</span><span class="txt"><b>Коммент</b> = +5 м</span></div>
+  <!-- Левая панель: помощь -->
+  <div class="side-panel" id="help-panel">
+    <h3>⚡ ПОМОЩЬ</h3>
+    <div class="panel-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b><span class="price">+100 м ускорение</span></span></div>
+    <div class="panel-row gift"><span class="ico">🌹</span><span class="txt"><b>Роза</b><span class="price">+500 м вперёд</span></span></div>
+    <div class="panel-row gift"><span class="ico">🍩</span><span class="txt"><b>Пончик / Титан</b><span class="price">+1500 м вперёд</span></span></div>
+    <div class="panel-row gift"><span class="ico">🫶</span><span class="txt"><b>Сердце из рук</b><span class="price">+2500 м телепорт</span></span></div>
+  </div>
+
+  <!-- Правая панель: помешать -->
+  <div class="side-panel" id="hurt-panel">
+    <h3>☠️ ПОМЕШАТЬ</h3>
+    <div class="panel-row bad"><span class="ico">⭐</span><span class="txt"><b>Подписка</b><span class="price">−100 м назад</span></span></div>
+    <div class="panel-row bad"><span class="ico">💬</span><span class="txt"><b>GG</b><span class="price">−500 м назад</span></span></div>
+    <div class="panel-row bad"><span class="ico">🌹</span><span class="txt"><b>Роза</b><span class="price">−1500 м назад</span></span></div>
+    <div class="panel-row bad"><span class="ico">🎩</span><span class="txt"><b>Шляпа и усы</b><span class="price">−2500 м назад</span></span></div>
+    <div class="panel-row bad"><span class="ico">🌌</span><span class="txt"><b>Галактика</b><span class="price">СБРОС прогресса</span></span></div>
   </div>
 
   <div id="status-bar">Ожидание...</div>
   <div id="feed"></div>
+  <div id="boost-banner"></div>
 
   <div id="progress-wrap">
     <div id="progress-bar"></div>
@@ -97,108 +121,308 @@
   </div>
 </div>
 
-<!-- Three.js из CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+  if (typeof THREE === 'undefined') {
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+  }
+</script>
+<script>
+  if (typeof THREE === 'undefined') {
+    document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
+  }
+</script>
 
 <script>
-// ============ КОНСТАНТЫ ============
-const GOAL = 100000;
-const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+window.addEventListener('load', () => setTimeout(initGame, 300));
 
-let likeBuffer = 0;
-let meters = 0, running = false, ws = null, demoInterval = null;
-
-// ============ UI ============
-const elMeters = document.getElementById('meters');
-const elBar = document.getElementById('progress-bar');
-const elBarText = document.getElementById('progress-text');
-const elFeed = document.getElementById('feed');
-const elStatus = document.getElementById('status');
-const elStatusBar = document.getElementById('status-bar');
-const startScreen = document.getElementById('start-screen');
-const connectBtn = document.getElementById('connect-btn');
-const demoBtn = document.getElementById('demo-btn');
-const inputUser = document.getElementById('username');
-const reconnectBtn = document.getElementById('reconnect-btn');
-
-function setStatus(t, c='') { elStatusBar.textContent = t; elStatusBar.className = c; }
-function addFeed(text, type='') {
-  const div = document.createElement('div');
-  div.className = 'feed-item ' + type;
-  div.textContent = text;
-  elFeed.prepend(div);
-  while (elFeed.children.length > 6) elFeed.lastChild.remove();
-  setTimeout(() => { div.style.opacity='0'; div.style.transition='.5s'; }, 3500);
-  setTimeout(() => div.remove(), 4100);
-}
-function updateHUD() {
-  elMeters.textContent = `${meters>=0?'+':''}${Math.floor(meters).toLocaleString('ru')} м`;
-  elMeters.classList.toggle('negative', meters < 0);
-  elBar.style.width = Math.min(100,(meters/GOAL)*100)+'%';
-  elBarText.textContent = `${Math.floor(meters).toLocaleString('ru')} / ${GOAL.toLocaleString('ru')} м`;
-}
-
-// ============ 3D СЦЕНА ============
-const canvas = document.getElementById('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 60, 160);
-
-const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 400);
-
-// Свет
-const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-sun.position.set(50, 80, 40);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -60;
-sun.shadow.camera.right = 60;
-sun.shadow.camera.top = 60;
-sun.shadow.camera.bottom = -60;
-sun.shadow.camera.near = 1;
-sun.shadow.camera.far = 200;
-scene.add(sun);
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x3a7d2c, 0.6);
-scene.add(hemi);
-
-// Земля (много плиток-блоков, чтобы выглядело как Minecraft)
-const groundGroup = new THREE.Group();
-scene.add(groundGroup);
-
-const grassMat = new THREE.MeshLambertMaterial({ color: 0x5ea83a });
-const dirtMat = new THREE.MeshLambertMaterial({ color: 0x7a5230 });
-const grassTopMat = new THREE.MeshLambertMaterial({ color: 0x69b83f });
-
-const BLOCK = 2;
-const GROUND_LENGTH = 240;
-const GROUND_WIDTH = 40;
-
-// Создаём ряд блоков земли (полоса по X)
-function buildGroundSegment(offsetZ) {
-  const g = new THREE.Group();
-  for (let x = -GROUND_WIDTH; x < GROUND_WIDTH; x += BLOCK) {
-    const block = new THREE.Mesh(
-      new THREE.BoxGeometry(BLOCK, 1.2, BLOCK),
-      [dirtMat, dirtMat, grassTopMat, dirtMat, dirtMat, dirtMat]
-    );
-    block.position.set(x, -0.6, offsetZ);
-    block.receiveShadow = true;
-    g.add(block);
+function initGame() {
+  const loading = document.getElementById('loading');
+  if (typeof THREE === 'undefined') {
+    loading.textContent = '❌ Не удалось загрузить 3D-движок. Обнови страницу.';
+    loading.style.color = '#ff5555';
+    return;
   }
-  return g;
-}
+  loading.style.display = 'none';
 
-const segments = [];
-for (let i = 0; i < 12; i++) {
-  const seg = buildGroundSegment(-i * BLOCK * 10);
-  groundGroup.add(seg);
+  const GOAL = 100000;
+  const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+
+  let likeBuffer = 0;
+  let meters = 0, running = false, ws = null, demoInterval = null;
+
+  const elMeters = document.getElementById('meters');
+  const elBar = document.getElementById('progress-bar');
+  const elBarText = document.getElementById('progress-text');
+  const elFeed = document.getElementById('feed');
+  const elStatus = document.getElementById('status');
+  const elStatusBar = document.getElementById('status-bar');
+  const startScreen = document.getElementById('start-screen');
+  const connectBtn = document.getElementById('connect-btn');
+  const demoBtn = document.getElementById('demo-btn');
+  const inputUser = document.getElementById('username');
+  const reconnectBtn = document.getElementById('reconnect-btn');
+  const boostBanner = document.getElementById('boost-banner');
+
+  function setStatus(t, c='') { elStatusBar.textContent = t; elStatusBar.className = c; }
+  function addFeed(text, type='') {
+    const div = document.createElement('div');
+    div.className = 'feed-item ' + type;
+    div.textContent = text;
+    elFeed.prepend(div);
+    while (elFeed.children.length > 5) elFeed.lastChild.remove();
+    setTimeout(() => { div.style.opacity='0'; div.style.transition='.5s'; }, 3500);
+    setTimeout(() => div.remove(), 4100);
+  }
+  function showBanner(text, kind) {
+    boostBanner.textContent = text;
+    boostBanner.className = 'show ' + kind;
+    clearTimeout(showBanner._t);
+    showBanner._t = setTimeout(() => { boostBanner.className = ''; }, 1100);
+  }
+  function updateHUD() {
+    elMeters.textContent = `${meters>=0?'+':''}${Math.floor(meters).toLocaleString('ru')} м`;
+    elMeters.classList.toggle('negative', meters < 0);
+    elBar.style.width = Math.min(100,(meters/GOAL)*100)+'%';
+    elBarText.textContent = `${Math.floor(meters).toLocaleString('ru')} / ${GOAL.toLocaleString('ru')} м`;
+  }
+
+  // ================= 3D СЦЕНА =================
+  const canvas = document.getElementById('game');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'default' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = false;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87ceeb);
+  scene.fog = new THREE.Fog(0x87ceeb, 80, 240);
+
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+  const sunLight = new THREE.DirectionalLight(0xfff4d6, 0.7);
+  sunLight.position.set(20, 60, 30);
+  scene.add(sunLight);
+
+  // Текстура травы
+  function makePixelTex(base, spots) {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 180; i++) {
+      g.fillStyle = spots[Math.floor(Math.random()*spots.length)];
+      g.fillRect(Math.floor(Math.random()*64), Math.floor(Math.random()*64), 3, 3);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+  const grassTopTex = makePixelTex('#6bbf3a', ['#5aa82f','#7fd04a','#63b534']);
+  grassTopTex.repeat.set(60, 300);
+
+  // Земля
+  const groundGeo = new THREE.PlaneGeometry(100, 500);
+  const groundMat = new THREE.MeshLambertMaterial({ map: grassTopTex });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(0, -0.5, -150);
+  scene.add(ground);
+
+  // Террасы
+  const dirtMat = new THREE.MeshLambertMaterial({ color: 0x8b5a2b });
+  const grassSideMat = new THREE.MeshLambertMaterial({ color: 0x5ea83a });
+  (function makeTerraces() {
+    const g = new THREE.Group();
+    for (let side = -1; side <= 1; side += 2) {
+      for (let i = 0; i < 4; i++) {
+        const h = (i + 1) * 2;
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(4, h, 500),
+          i === 3 ? dirtMat : grassSideMat
+        );
+        box.position.set(side * (10 + i * 4), h/2 - 0.5, -150);
+        g.add(box);
+      }
+    }
+    scene.add(g);
+  })();
+
+  // Горы
+  const mountainGroup = new THREE.Group();
+  mountainGroup.position.z = -280;
+  scene.add(mountainGroup);
+  const stoneMat = new THREE.MeshLambertMaterial({ color: 0x7a7a7a });
+  const snowMat  = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  function makeMountain(x, h, w) {
+    const g = new THREE.Group();
+    for (let i = 0; i < 6; i++) {
+      const t = i / 6;
+      const ww = w * (1 - t*0.75);
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(ww, h*0.25, ww),
+        i >= 4 ? snowMat : stoneMat
+      );
+      mesh.position.y = i * h * 0.22;
+      g.add(mesh);
+    }
+    g.position.x = x;
+    return g;
+  }
+  mountainGroup.add(makeMountain(-55, 50, 26));
+  mountainGroup.add(makeMountain(-30, 75, 30));
+  mountainGroup.add(makeMountain(-5, 88, 34));
+  mountainGroup.add(makeMountain(20, 70, 28));
+  mountainGroup.add(makeMountain(50, 55, 26));
+
+  // Деревья
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
+  const leavesMat = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
+  const trunkGeo = new THREE.BoxGeometry(0.8, 4, 0.8);
+  const leavesGeo = new THREE.BoxGeometry(3, 1.6, 3);
+  const leavesGeo2 = new THREE.BoxGeometry(2, 1.4, 2);
+  function addTree(x, z) {
+    const g = new THREE.Group();
+    const t = new THREE.Mesh(trunkGeo, trunkMat); t.position.y = 2; g.add(t);
+    const l1 = new THREE.Mesh(leavesGeo, leavesMat); l1.position.y = 4.2; g.add(l1);
+    const l2 = new THREE.Mesh(leavesGeo2, leavesMat); l2.position.y = 5.4; g.add(l2);
+    g.position.set(x, 0, z);
+    scene.add(g);
+  }
+  for (let i = 0; i < 22; i++) {
+    const side = Math.random() > 0.5 ? 1 : -1;
+    addTree(side * (14 + Math.random() * 20), -Math.random() * 300);
+  }
+
+  // Трава
+  const grassBladeGeo = new THREE.BoxGeometry(0.15, 0.8, 0.15);
+  const grassBladeMat = new THREE.MeshLambertMaterial({ color: 0x6fc43b });
+  for (let i = 0; i < 60; i++) {
+    const x = (Math.random() - 0.5) * 60;
+    const z = -Math.random() * 300;
+    if (Math.abs(x) < 5) continue;
+    const b = new THREE.Mesh(grassBladeGeo, grassBladeMat);
+    b.position.set(x, 0.4, z);
+    scene.add(b);
+  }
+
+  // Облака
+  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  for (let i = 0; i < 8; i++) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(12 + Math.random()*10, 2, 6 + Math.random()*4), cloudMat);
+    c.position.set((Math.random()-0.5)*100, 32 + Math.random()*10, -Math.random()*300);
+    scene.add(c);
+  }
+
+  // ================= СТИВ =================
+  const steveGroup = new THREE.Group();
+  scene.add(steveGroup);
+
+  const skinMat   = new THREE.MeshLambertMaterial({ color: 0xc68642 });
+  const shirtMat  = new THREE.MeshLambertMaterial({ color: 0x2bb8c4 });
+  const pantsMat  = new THREE.MeshLambertMaterial({ color: 0x3f3fb5 });
+  const hairMat   = new THREE.MeshLambertMaterial({ color: 0x3d2a1a });
+  const shoesMat  = new THREE.MeshLambertMaterial({ color: 0x333333 });
+  const eyeWhite  = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const eyeBlack  = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), skinMat);
+  head.position.y = 4.05; steveGroup.add(head);
+
+  const hairTop = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.45, 1.6), hairMat);
+  hairTop.position.y = 4.85; steveGroup.add(hairTop);
+  const hairBack = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.15, 0.3), hairMat);
+  hairBack.position.set(0, 4.4, 0.72); steveGroup.add(hairBack);
+
+  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.05), eyeWhite);
+  eyeL.position.set(-0.32, 4.12, -0.76); steveGroup.add(eyeL);
+  const eyeR = eyeL.clone(); eyeR.position.x = 0.32; steveGroup.add(eyeR);
+  const pupL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.06), eyeBlack);
+  pupL.position.set(-0.27, 4.08, -0.79); steveGroup.add(pupL);
+  const pupR = pupL.clone(); pupR.position.x = 0.37; steveGroup.add(pupR);
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.0, 0.85), shirtMat);
+  torso.position.y = 2.35; steveGroup.add(torso);
+
+  function makeArm(side) {
+    const g = new THREE.Group();
+    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.9, 0.65), shirtMat);
+    sleeve.position.y = -0.45; g.add(sleeve);
+    const skin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 0.6), skinMat);
+    skin.position.y = -1.5; g.add(skin);
+    g.position.set(side * 1.22, 3.0, 0);
+    return g;
+  }
+  const armL = makeArm(-1), armR = makeArm(1);
+  steveGroup.add(armL, armR);
+
+  function makeLeg(side) {
+    const g = new THREE.Group();
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.6, 0.78), pantsMat);
+    leg.position.y = -0.8; g.add(leg);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.32, 1.05), shoesMat);
+    shoe.position.set(0, -1.7, -0.1); g.add(shoe);
+    g.position.set(side * 0.45, 1.35, 0);
+    return g;
+  }
+  const legL = makeLeg(-1), legR = makeLeg(1);
+  steveGroup.add(legL, legR);
+
+  // Камера сзади
+  const CAM_OFFSET = new THREE.Vector3(0, 5.0, 10);
+  const CAM_LOOK   = new THREE.Vector3(0, 2.5, -6);
+
+  // ================= ЧАСТИЦЫ =================
+  const particleGeo = new THREE.BoxGeometry(0.35, 0.35, 0.35);
+  const particles = [];
+  function spawnParticles(color, count=14) {
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color, transparent: true });
+      const p = new THREE.Mesh(particleGeo, mat);
+      p.position.set(
+        steveGroup.position.x + (Math.random()-0.5)*2,
+        steveGroup.position.y + 2 + Math.random()*2.5,
+        steveGroup.position.z + (Math.random()-0.5)*2
+      );
+      p.userData.vx = (Math.random()-0.5)*6;
+      p.userData.vy = 3 + Math.random()*6;
+      p.userData.vz = (Math.random()-0.5)*6;
+      p.userData.life = 40;
+      scene.add(p);
+      particles.push(p);
+    }
+  }
+
+  // ================= ЦИКЛ =================
+  let currentSpeed = 8;
+  let targetSpeed = 8;
+  let lastTime = performance.now();
+  let bobPhase = 0;
+
+  function animate(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (running) {
+      targetSpeed = 8 + (meters / GOAL) * 20;
+      currentSpeed += (targetSpeed - currentSpeed) * 0.02;
+
+      const dz = currentSpeed * dt;
+      steveGroup.position.z -= dz;
+
+      ground.position.z += dz;
+      if (ground.position.z > 150) ground.position.z -= 250;
+
+      meters += dz * 0.4;
+      if (meters >= GOAL) { meters = GOAL; running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 100 000 М!', 'plus'); }
+      updateHUD();
+
+      bobPhase += dt * currentSpeed * 1.6;
+      const swing = Math.sin(bobPhase) * 0.85;
+      legL.rotation.x = swing;
+     );
   segments.push(seg);
 }
 
