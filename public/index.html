@@ -3,130 +3,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Стив Бежит 100 000 м — 3D TikTok Live</title>
+<title>Стив Бежит 100 000 м — 10 Побед</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { background:#0d0d0d; font-family:'Courier New',monospace; color:#fff; overflow:hidden; height:100%; width:100%; }
+  html, body {
+    background:#080b12; font-family:'Courier New',monospace; color:#fff;
+    overflow:hidden; height:100%; width:100%;
+    background-image:radial-gradient(circle at 20% 10%, #1b2a4a 0%, transparent 40%),
+                     radial-gradient(circle at 80% 90%, #2a1b3a 0%, transparent 40%);
+  }
   #game-wrap { position:relative; width:100vw; height:100vh; background:#000; overflow:hidden; }
+
   canvas { display:block; width:100%; height:100%; }
 
-  #hud { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; pointer-events:none; font-size:13px; font-weight:bold; text-shadow:2px 2px 0 #000; z-index:3; }
-  .hud-box { background:rgba(0,0,0,.6); padding:5px 9px; border-radius:6px; border:2px solid #555; }
-  #meters { color:#7fff7f; } #meters.negative { color:#ff5555; }
+  /* Верхний HUD */
+  #hud { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; gap:8px; pointer-events:none; font-size:13px; font-weight:bold; z-index:5; }
+  .hud-box {
+    background:rgba(0,0,0,.7); padding:6px 11px; border-radius:10px;
+    border:2px solid #3a4a5a; text-shadow:2px 2px 0 #000;
+    box-shadow:0 0 10px rgba(0,255,255,.15);
+    backdrop-filter:blur(3px);
+  }
+  #meters { color:#7fff7f; }
+  #meters.negative { color:#ff5555; }
 
-  #progress-wrap { position:absolute; bottom:12px; left:14px; right:14px; height:22px; background:rgba(0,0,0,.65); border:2px solid #555; border-radius:11px; overflow:hidden; z-index:3; }
-  #progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#00ff88,#00ccff); transition:width .15s; }
-  #progress-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; text-shadow:1px 1px 0 #000; }
+  /* Победная плашка */
+  #wins-box { color:#ffd54a; font-size:13px; }
+  #wins-box b { color:#fff; }
 
-  #feed { position:absolute; top:52px; left:50%; transform:translateX(-50%); width:240px; max-height:180px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
-  .feed-item { background:rgba(0,0,0,.8); padding:4px 8px; border-radius:5px; font-size:10px; border-left:3px solid #00ff88; animation:fadeIn .3s; text-align:center; }
-  .feed-item.like { border-color:#ff66cc; } .feed-item.gift { border-color:#ffcc00; }
-  .feed-item.sub { border-color:#00ccff; } .feed-item.bad { border-color:#ff3333; }
+  /* Красивая шкала прогресса СВЕРХУ */
+  #top-progress-wrap {
+    position:absolute; top:56px; left:14px; right:14px; height:26px;
+    background:linear-gradient(180deg, rgba(0,0,0,.8), rgba(20,30,50,.8));
+    border:2px solid #3a4a5a; border-radius:13px; overflow:hidden;
+    box-shadow:0 0 14px rgba(0,200,255,.25) inset, 0 0 10px rgba(0,0,0,.5);
+    z-index:4;
+  }
+  #top-progress-bar {
+    height:100%; width:0%;
+    background:linear-gradient(90deg, #00ff88 0%, #00e5ff 50%, #a55bff 100%);
+    box-shadow:0 0 18px rgba(0,255,180,.7);
+    transition:width .2s ease;
+    position:relative;
+  }
+  #top-progress-bar::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(255,255,255,.4), transparent 60%);
+    pointer-events:none;
+  }
+  #top-progress-text {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:bold; text-shadow:1px 1px 2px #000;
+    letter-spacing:.5px;
+  }
+  /* Отметки на шкале */
+  #top-progress-marks { position:absolute; inset:0; display:flex; pointer-events:none; }
+  #top-progress-marks div { flex:1; border-right:1px dashed rgba(255,255,255,.12); }
+  #top-progress-marks div:last-child { border-right:none; }
+
+  /* Лента событий */
+  #feed { position:absolute; top:92px; left:50%; transform:translateX(-50%); width:240px; max-height:150px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
+  .feed-item {
+    background:rgba(0,0,0,.85); padding:4px 9px; border-radius:6px;
+    font-size:10px; border-left:3px solid #00ff88; animation:fadeIn .3s;
+    text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.5);
+  }
+  .feed-item.like { border-color:#ff66cc; }
+  .feed-item.gift { border-color:#ffcc00; }
+  .feed-item.sub  { border-color:#00ccff; }
+  .feed-item.bad  { border-color:#ff3333; }
   .feed-item.comment { border-color:#aaa; }
   @keyframes fadeIn { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:none;} }
 
-  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:160px; line-height:1.3; }
-  #status-bar.ok { color:#00ff88; border-color:#00aa44; } #status-bar.err { color:#ff5555; border-color:#aa2222; }
+  #status-bar {
+    position:absolute; top:92px; left:10px; z-index:4;
+    background:rgba(0,0,0,.8); padding:4px 8px; border-radius:6px;
+    font-size:10px; color:#ffcc00; border:1px solid #444;
+    max-width:150px; line-height:1.3; box-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  #status-bar.ok  { color:#00ff88; border-color:#00aa44; box-shadow:0 0 8px rgba(0,255,136,.4); }
+  #status-bar.err { color:#ff5555; border-color:#aa2222; }
 
-  .side-panel { position:absolute; top:80px; width:142px; z-index:4; background:rgba(0,0,0,.78); border:2px solid #444; border-radius:10px; padding:6px 4px; display:flex; flex-direction:column; gap:3px; pointer-events:none; }
-  #help-panel { left:6px; border-color:#1f8a3a; box-shadow:0 0 12px rgba(0,255,136,.2); }
-  #hurt-panel { right:6px; border-color:#8a1f1f; box-shadow:0 0 12px rgba(255,51,51,.2); }
-  .side-panel h3 { font-size:9px; text-align:center; margin-bottom:2px; }
-  #help-panel h3 { color:#00ff88; }
-  #hurt-panel h3 { color:#ff5555; }
-  .panel-row { display:flex; align-items:center; gap:4px; font-size:8px; line-height:1.15; padding:3px 4px; border-radius:5px; background:rgba(255,255,255,.05); }
-  .panel-row .ico { font-size:13px; width:18px; text-align:center; flex-shrink:0; }
+  /* Боковые панели */
+  .side-panel {
+    position:absolute; top:130px; width:142px; z-index:4;
+    background:linear-gradient(180deg, rgba(10,20,30,.92), rgba(5,10,15,.92));
+    border:2px solid #444; border-radius:12px; padding:7px 5px;
+    display:flex; flex-direction:column; gap:4px; pointer-events:none;
+    box-shadow:0 4px 14px rgba(0,0,0,.6);
+  }
+  #help-panel { left:6px; border-color:#1f8a3a; box-shadow:0 0 14px rgba(0,255,136,.25); }
+  #hurt-panel { right:6px; border-color:#8a1f1f; box-shadow:0 0 14px rgba(255,51,51,.25); }
+  .side-panel h3 { font-size:10px; text-align:center; margin-bottom:2px; letter-spacing:.5px; }
+  #help-panel h3 { color:#00ff88; text-shadow:0 0 6px rgba(0,255,136,.5); }
+  #hurt-panel h3 { color:#ff5555; text-shadow:0 0 6px rgba(255,51,51,.5); }
+  .panel-row {
+    display:flex; align-items:center; gap:4px; font-size:8px; line-height:1.15;
+    padding:3px 4px; border-radius:6px; background:rgba(255,255,255,.05);
+    transition:.2s;
+  }
+  .panel-row .ico { font-size:14px; width:18px; text-align:center; flex-shrink:0; }
   .panel-row .txt { flex:1; color:#eee; }
   .panel-row b { color:#00ff88; display:block; font-size:9px; }
   #hurt-panel .panel-row b { color:#ff5555; }
   .panel-row .price { color:#ffcc00; font-size:8px; display:block; }
 
-  #start-screen { position:absolute; inset:0; background:rgba(0,0,0,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; z-index:10; text-align:center; padding:14px; }
-  #start-screen h1 { font-size:19px; color:#00ff88; text-shadow:2px 2px 0 #000; }
+  /* Стартовый экран */
+  #start-screen {
+    position:absolute; inset:0; background:rgba(0,0,0,.94);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; z-index:20; text-align:center; padding:16px;
+    background-image:radial-gradient(circle at 50% 30%, #1a2a4a 0%, transparent 60%);
+  }
+  #start-screen h1 { font-size:22px; color:#00ff88; text-shadow:0 0 18px rgba(0,255,136,.6), 2px 2px 0 #000; line-height:1.2; }
   #start-screen p { font-size:11px; color:#aaa; max-width:330px; line-height:1.5; }
-  input { padding:10px 12px; border-radius:6px; border:2px solid #555; background:#222; color:#fff; font-size:14px; width:88%; max-width:300px; font-family:inherit; text-align:center; }
-  button { padding:11px 18px; background:#00cc44; border:none; border-radius:8px; color:#000; font-weight:bold; font-size:14px; cursor:pointer; font-family:inherit; width:88%; max-width:300px; }
-  button:active { transform:scale(.97); } button:disabled { background:#555; color:#999; }
+  input {
+    padding:11px 12px; border-radius:8px; border:2px solid #555;
+    background:#1a1a1a; color:#fff; font-size:14px; width:88%; max-width:300px;
+    font-family:inherit; text-align:center;
+  }
+  input:focus { outline:none; border-color:#00ff88; box-shadow:0 0 10px rgba(0,255,136,.4); }
+  button {
+    padding:12px 18px; background:linear-gradient(180deg,#00e05a,#00b040); border:none;
+    border-radius:10px; color:#000; font-weight:bold; font-size:14px; cursor:pointer;
+    font-family:inherit; width:88%; max-width:300px; transition:.15s;
+    box-shadow:0 4px 12px rgba(0,255,100,.3);
+  }
+  button:active { transform:scale(.97); }
+  button:disabled { background:#555; color:#999; box-shadow:none; }
+  #demo-btn { background:linear-gradient(180deg,#ffe066,#f5c400); }
   #status { font-size:11px; color:#ffcc00; min-height:26px; max-width:320px; }
-  #reconnect-btn { position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,.75); color:#fff; border:2px solid #555; border-radius:6px; padding:5px 10px; font-size:11px; font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none; }
+  #reconnect-btn {
+    position:absolute; top:10px; right:10px; z-index:6;
+    background:rgba(0,0,0,.8); color:#fff; border:2px solid #555;
+    border-radius:8px; padding:6px 11px; font-size:11px;
+    font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none;
+  }
 
+  /* Баннер буста */
   #boost-banner {
-    position:absolute; top:36%; left:50%; transform:translate(-50%, -50%) scale(0.8);
-    font-size:21px; font-weight:bold; text-shadow:2px 2px 0 #000;
-    padding:8px 18px; border-radius:10px; z-index:6;
-    opacity:0; pointer-events:none; transition: opacity .25s, transform .25s;
+    position:absolute; top:38%; left:50%; transform:translate(-50%,-50%) scale(.6);
+    font-size:24px; font-weight:bold; text-shadow:2px 2px 0 #000;
+    padding:10px 22px; border-radius:12px; z-index:7;
+    opacity:0; pointer-events:none; transition: opacity .3s, transform .3s;
     white-space:nowrap;
   }
-  #boost-banner.show { opacity:1; transform:translate(-50%, -50%) scale(1); }
-  #boost-banner.plus { color:#00ff88; background:rgba(0,60,30,.85); border:2px solid #00ff88; }
-  #boost-banner.minus { color:#ff5555; background:rgba(60,0,0,.85); border:2px solid #ff5555; }
-  #boost-banner.reset { color:#ffcc00; background:rgba(60,50,0,.85); border:2px solid #ffcc00; }
+  #boost-banner.show { opacity:1; transform:translate(-50%,-50%) scale(1.05); }
+  #boost-banner.plus  { color:#00ff88; background:rgba(0,60,30,.9); border:3px solid #00ff88; box-shadow:0 0 24px rgba(0,255,136,.6); }
+  #boost-banner.minus { color:#ff5555; background:rgba(60,0,0,.9); border:3px solid #ff5555; box-shadow:0 0 24px rgba(255,51,51,.6); }
+  #boost-banner.reset { color:#ffcc00; background:rgba(60,50,0,.9); border:3px solid #ffcc00; box-shadow:0 0 24px rgba(255,204,0,.6); }
+  #boost-banner.win   { color:#fff; background:linear-gradient(90deg,#ff6a00,#ee0979); border:3px solid #fff; box-shadow:0 0 40px rgba(255,150,0,.9); font-size:26px; }
+
+  /* Экран победы */
+  #victory-overlay {
+    position:absolute; inset:0; z-index:30; display:none;
+    flex-direction:column; align-items:center; justify-content:center; gap:16px;
+    background:radial-gradient(circle at 50% 50%, rgba(255,200,0,.15), rgba(0,0,0,.95));
+    text-align:center; padding:20px;
+  }
+  #victory-overlay h1 { font-size:32px; color:#ffd54a; text-shadow:0 0 30px #ffb000, 3px 3px 0 #000; }
+  #victory-overlay p { font-size:14px; color:#fff; max-width:330px; line-height:1.5; }
+  #victory-overlay button { background:linear-gradient(180deg,#00e05a,#00b040); width:auto; padding:14px 28px; font-size:16px; }
 </style>
 </head>
 <body>
 <div id="game-wrap">
   <canvas id="game"></canvas>
 
+  <!-- Верхний HUD -->
   <div id="hud">
     <div class="hud-box" id="meters">+0 м</div>
-    <div class="hud-box" id="goal">Цель: 100 000 м</div>
+    <div class="hud-box" id="wins-box">🏆 Побед: <b>0</b> / 10</div>
   </div>
 
+  <!-- Шкала прогресса сверху -->
+  <div id="top-progress-wrap">
+    <div id="top-progress-bar"></div>
+    <div id="top-progress-marks">
+      <div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div>
+    </div>
+    <div id="top-progress-text">0 / 100 000 м</div>
+  </div>
+
+  <!-- Панель помощи -->
   <div class="side-panel" id="help-panel">
     <h3>⚡ ПОМОЩЬ</h3>
     <div class="panel-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b><span class="price">+100 м</span></span></div>
-    <div class="panel-row gift"><span class="ico">🌹</span><span class="txt"><b>Роза / Белая роза</b><span class="price">+500 м</span></span></div>
-    <div class="panel-row gift"><span class="ico">🍩</span><span class="txt"><b>Пончик (30💎)</b><span class="price">+1500 м</span></span></div>
-    <div class="panel-row gift"><span class="ico">🫶</span><span class="txt"><b>Сердце из рук (100💎)</b><span class="price">+2500 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🌹</span><span class="txt"><b>Роза</b><span class="price">+500 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🍩</span><span class="txt"><b>Пончик</b><span class="price">+1500 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🫶</span><span class="txt"><b>Сердце из рук</b><span class="price">+2500 м</span></span></div>
   </div>
 
+  <!-- Панель помех -->
   <div class="side-panel" id="hurt-panel">
     <h3>☠️ ПОМЕШАТЬ</h3>
     <div class="panel-row bad"><span class="ico">⭐</span><span class="txt"><b>Подписка</b><span class="price">−100 м</span></span></div>
-    <div class="panel-row bad"><span class="ico">🇬🇬</span><span class="txt"><b>Подарок GG (1💎)</b><span class="price">−500 м</span></span></div>
-    <div class="panel-row bad"><span class="ico">🎩</span><span class="txt"><b>Диско-шляпа (299💎)</b><span class="price">−1500 м</span></span></div>
-    <div class="panel-row bad"><span class="ico">🐻</span><span class="txt"><b>Мишка / Панда</b><span class="price">−2500 м</span></span></div>
-    <div class="panel-row bad"><span class="ico">🌌</span><span class="txt"><b>Галактика (1000💎)</b><span class="price">СБРОС!</span></span></div>
+    <div class="panel-row bad"><span class="ico">🇬🇬</span><span class="txt"><b>Подарок GG</b><span class="price">−500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🎩</span><span class="txt"><b>Диско-шляпа</b><span class="price">−1500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🐻</span><span class="txt"><b>Мишка/Панда</b><span class="price">−2500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🌌</span><span class="txt"><b>Галактика</b><span class="price">СБРОС</span></span></div>
   </div>
 
   <div id="status-bar">Ожидание...</div>
   <div id="feed"></div>
   <div id="boost-banner"></div>
 
-  <div id="progress-wrap">
-    <div id="progress-bar"></div>
-    <div id="progress-text">0 / 100 000 м</div>
-  </div>
-
   <button id="reconnect-btn">⟳ Переподключить</button>
 
+  <!-- Старт -->
   <div id="start-screen">
-    <h1>🟩 Стив Бежит<br>100 000 метров 3D</h1>
-    <p>Введи TikTok username стримера (без @).<br>Сервер сам слушает эфир.</p>
+    <h1>🟩 Стив Бежит<br>100 000 м × 10 побед</h1>
+    <p>Введи TikTok username стримера (без @).<br>Сервер сам слушает эфир.<br>Победи 10 раз!</p>
     <input id="username" placeholder="TikTok username (без @)" value="mextareezz" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
     <button id="connect-btn">Подключить TikTok</button>
-    <button id="demo-btn" style="background:#ffcc00;">Демо-режим</button>
+    <button id="demo-btn">Демо-режим</button>
     <div id="status"></div>
+  </div>
+
+  <!-- Экран глобальной победы -->
+  <div id="victory-overlay">
+    <h1>🏆 ЧЕМПИОН!</h1>
+    <p>Ты одержал <b>10 побед</b> подряд!<br>Стив пробежал 1 000 000 метров!</p>
+    <button id="restart-all-btn">Начать заново</button>
   </div>
 </div>
 <script>
-var GOAL = 100000;
+// ================= КОНСТАНТЫ =================
+var GOAL = 100000;              // 100 000 м за одну победу
+var WINS_NEEDED = 10;           // нужно 10 побед
 var WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-var likeBuffer = 0, meters = 0, running = false, ws = null, demoInterval = null;
 
+var meters = 0, wins = 0, running = false, ws = null, demoInterval = null;
+var likeBuffer = 0;
+
+// Загружаем сохранённые победы
+try {
+  var savedWins = parseInt(localStorage.getItem('steve_wins') || '0', 10);
+  if (!isNaN(savedWins) && savedWins >= 0) wins = savedWins;
+} catch(e) {}
+
+// ================= DOM =================
 var elMeters = document.getElementById('meters');
-var elBar = document.getElementById('progress-bar');
-var elBarText = document.getElementById('progress-text');
+var elWinsBox = document.getElementById('wins-box');
+var elTopBar = document.getElementById('top-progress-bar');
+var elTopText = document.getElementById('top-progress-text');
 var elFeed = document.getElementById('feed');
 var elStatus = document.getElementById('status');
 var elStatusBar = document.getElementById('status-bar');
 var startScreen = document.getElementById('start-screen');
+var victoryOverlay = document.getElementById('victory-overlay');
 var connectBtn = document.getElementById('connect-btn');
 var demoBtn = document.getElementById('demo-btn');
+var restartAllBtn = document.getElementById('restart-all-btn');
 var inputUser = document.getElementById('username');
 var reconnectBtn = document.getElementById('reconnect-btn');
 var boostBanner = document.getElementById('boost-banner');
 
+// ================= УТИЛИТЫ =================
 function setStatus(t, c) { elStatusBar.textContent = t; elStatusBar.className = c || ''; }
 function addFeed(text, type) {
   var div = document.createElement('div');
@@ -141,15 +275,34 @@ function showBanner(text, kind) {
   boostBanner.textContent = text;
   boostBanner.className = 'show ' + kind;
   clearTimeout(showBanner._t);
-  showBanner._t = setTimeout(function(){ boostBanner.className=''; }, 1100);
+  showBanner._t = setTimeout(function(){ boostBanner.className=''; }, 1200);
 }
 function updateHUD() {
   elMeters.textContent = (meters >= 0 ? '+' : '') + Math.floor(meters).toLocaleString('ru') + ' м';
   elMeters.classList.toggle('negative', meters < 0);
-  elBar.style.width = Math.min(100, (meters / GOAL) * 100) + '%';
-  elBarText.textContent = Math.floor(meters).toLocaleString('ru') + ' / ' + GOAL.toLocaleString('ru') + ' м';
+  elWinsBox.innerHTML = '🏆 Побед: <b>' + wins + '</b> / ' + WINS_NEEDED;
+  var pct = Math.max(0, Math.min(100, (meters / GOAL) * 100));
+  elTopBar.style.width = pct + '%';
+  elTopText.textContent = Math.floor(meters).toLocaleString('ru') + ' / ' + GOAL.toLocaleString('ru') + ' м (' + pct.toFixed(1) + '%)';
 }
 
+// ================= ЗВУК (простой бип через WebAudio) =================
+var audioCtx = null;
+function beep(freq, dur) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    o.type = 'square';
+    o.frequency.value = freq || 600;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + (dur || 0.08));
+  } catch(e) {}
+}
+
+// ================= CANVAS ПСЕВДО-3D =================
 var canvas = document.getElementById('game');
 var ctx = canvas.getContext('2d');
 var W = 0, H = 0, DPR = 1;
@@ -178,8 +331,12 @@ var clouds = [];
 for (var i = 0; i < 7; i++) clouds.push({ x: (Math.random() - 0.5) * 60, y: 16 + Math.random() * 8, z: Math.random() * 100, w: 8 + Math.random() * 8 });
 var particles = [];
 function spawnParticles(x, y, color, count) {
-  for (var i = 0; i < count; i++) particles.push({ x: x, y: y, vx:(Math.random()-0.5)*260, vy:-Math.random()*220-40, life:0.9+Math.random()*0.4, color:color });
+  for (var i = 0; i < count; i++) particles.push({
+    x: x, y: y, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 220 - 40,
+    life: 0.9 + Math.random() * 0.4, color: color
+  });
 }
+
 function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
   ctx.fillStyle = colorSide;
   ctx.fillRect(screenX - width/2, screenY - height, width, height);
@@ -191,6 +348,7 @@ function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
   ctx.lineTo(screenX, screenY - height + width * 0.35);
   ctx.closePath(); ctx.fill();
 }
+
 function drawSteve(cx, cy, scale) {
   var u = scale, bob = Math.sin(steveBob) * 0.15 * u, swing = Math.sin(steveBob) * 0.8;
   ctx.save(); ctx.translate(cx, cy + bob);
@@ -215,12 +373,17 @@ function drawSteve(cx, cy, scale) {
   ctx.fillStyle = '#3d2a1a'; ctx.fillRect(-0.8*u, -4.85*u, 1.6*u, 1.15*u); ctx.fillRect(-0.82*u, -4.9*u, 1.64*u, 0.45*u);
   ctx.restore();
 }
-  function render(dt) {
+ function render(dt) {
   CAM.cx = W / 2; CAM.horizon = H * 0.42; CAM.fov = W * 0.75;
-  var sky = ctx.createLinearGradient(0,0,0,CAM.horizon + 40);
-  sky.addColorStop(0,'#5cb3ff'); sky.addColorStop(1,'#b6e3ff');
-  ctx.fillStyle = sky; ctx.fillRect(0,0,W,CAM.horizon + 40);
 
+  // Небо с градиентом
+  var sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 40);
+  sky.addColorStop(0, '#4a9be8');
+  sky.addColorStop(1, '#b6e3ff');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, CAM.horizon + 40);
+
+  // Облака
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   clouds.forEach(function(c){
     var depth = c.z + CAM.camBack;
@@ -232,18 +395,23 @@ function drawSteve(cx, cy, scale) {
     ctx.fillRect(sx - w/2, sy - h/2, w, h);
   });
 
+  // Солнце
   var sunX = W * 0.78, sunY = H * 0.13;
   var sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 55);
-  sunGrad.addColorStop(0,'rgba(255,255,200,1)');
-  sunGrad.addColorStop(0.4,'rgba(255,240,150,0.8)');
-  sunGrad.addColorStop(1,'rgba(255,240,150,0)');
+  sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
+  sunGrad.addColorStop(0.4, 'rgba(255,240,150,0.8)');
+  sunGrad.addColorStop(1, 'rgba(255,240,150,0)');
   ctx.fillStyle = sunGrad;
   ctx.beginPath(); ctx.arc(sunX, sunY, 55, 0, Math.PI*2); ctx.fill();
 
+  // Земля
   var groundGrad = ctx.createLinearGradient(0, CAM.horizon+30, 0, H);
-  groundGrad.addColorStop(0,'#7fd04a'); groundGrad.addColorStop(1,'#4a9e3a');
-  ctx.fillStyle = groundGrad; ctx.fillRect(0, CAM.horizon+30, W, H - CAM.horizon - 30);
+  groundGrad.addColorStop(0, '#7fd04a');
+  groundGrad.addColorStop(1, '#3a7e2a');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
 
+  // Дорожка
   ctx.fillStyle = '#6bbf3a';
   ctx.beginPath();
   ctx.moveTo(CAM.cx - 40, CAM.horizon + 30);
@@ -252,6 +420,7 @@ function drawSteve(cx, cy, scale) {
   ctx.lineTo(CAM.cx - W * 0.45, H);
   ctx.closePath(); ctx.fill();
 
+  // Полосы на дорожке
   for (var i = 0; i < 14; i++) {
     var z = ((i * 6) - (worldZ % 6));
     var p1 = project(-3, 0, z), p2 = project(3, 0, z);
@@ -260,10 +429,12 @@ function drawSteve(cx, cy, scale) {
     var p3 = project(3, 0, z + 2.5), p4 = project(-3, 0, z + 2.5);
     if (!p3 || !p4) continue;
     ctx.beginPath();
-    ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p4.x,p4.y);
+    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
     ctx.closePath(); ctx.fill();
   }
 
+  // Горы
   var mountains = [
     { x:-W*0.28, h:H*0.16, w:W*0.18 },
     { x:-W*0.12, h:H*0.22, w:W*0.20 },
@@ -286,6 +457,7 @@ function drawSteve(cx, cy, scale) {
     ctx.closePath(); ctx.fill();
   });
 
+  // Деревья
   var drawables = [];
   trees.forEach(function(t){
     var realZ = ((t.z - worldZ) % 100 + 100) % 100;
@@ -306,12 +478,14 @@ function drawSteve(cx, cy, scale) {
     ctx.fillRect(baseX - blockW*0.9, baseY - trunkH - leavesH*1.7, blockW*1.8, leavesH*0.8);
   });
 
+  // Стив
   var steveScreen = project(0, 0, 0);
   if (steveScreen) {
     var steveScale = Math.min(56, Math.max(38, steveScreen.s * 0.55));
     drawSteve(CAM.cx, H * 0.82 + steveYOffset, steveScale);
   }
 
+  // Частицы
   for (var i = particles.length - 1; i >= 0; i--) {
     var p = particles[i];
     p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt;
@@ -320,6 +494,13 @@ function drawSteve(cx, cy, scale) {
     ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 5, 5);
   }
   ctx.globalAlpha = 1;
+
+  // Виньетка по краям для стиля
+  var vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.4, W/2, H/2, Math.max(W,H)*0.7);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.45)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
 }
 
 var lastT = performance.now();
@@ -331,7 +512,10 @@ function loop(now) {
     worldZ += speed * dt;
     steveBob += dt * speed * 0.9;
     meters += speed * dt * 0.6;
-    if (meters >= GOAL) { meters = GOAL; running = false; addFeed('🏆 ПОБЕДА! 100 000 м', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus'); }
+    if (meters >= GOAL) {
+      meters = GOAL;
+      onWin();
+    }
     updateHUD();
   } else {
     steveBob += dt * 2;
@@ -342,22 +526,66 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
+// ================= ПОБЕДА =================
+function onWin() {
+  running = false;
+  wins++;
+  try { localStorage.setItem('steve_wins', String(wins)); } catch(e) {}
+
+  beep(880, 0.15);
+  setTimeout(function(){ beep(1100, 0.15); }, 150);
+  setTimeout(function(){ beep(1400, 0.25); }, 300);
+
+  showBanner('🏆 ПОБЕДА #' + wins, 'win');
+  addFeed('🏆 Победа #' + wins + '! 100 000 м пройдено', 'sub');
+  updateHUD();
+
+  // Конфетти
+  for (var i = 0; i < 60; i++) {
+    spawnParticles(W/2 + (Math.random()-0.5)*W*0.6, H*0.5, '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'), 1);
+  }
+
+  if (wins >= WINS_NEEDED) {
+    setTimeout(function() {
+      victoryOverlay.style.display = 'flex';
+    }, 1400);
+    return;
+  }
+
+  // Продолжаем следующую попытку
+  setTimeout(function() {
+    if (wins >= WINS_NEEDED) return;
+    meters = 0; worldZ = 0;
+    updateHUD();
+    running = true;
+    addFeed('▶ Попытка #' + (wins + 1), 'sub');
+    setStatus('Попытка ' + (wins + 1) + ' из ' + WINS_NEEDED + ' — вперёд!', 'ok');
+  }, 1800);
+}
+
+// ================= БУСТЫ =================
 function doJump(amount, reason, type) {
   meters += amount;
   if (meters < 0) meters = 0;
   if (meters > GOAL) meters = GOAL;
+
   if (amount >= 0) {
     steveYOffset = -amount * 0.004 - 12;
     showBanner('+' + amount + ' м', 'plus');
     spawnParticles(CAM.cx, H * 0.78, '#00ff88', 18);
+    beep(700, 0.06);
   } else {
     steveYOffset = 14;
     showBanner(amount + ' м', 'minus');
     spawnParticles(CAM.cx, H * 0.78, '#ff3333', 18);
+    beep(200, 0.12);
   }
   addFeed((amount >= 0 ? '+' : '') + amount + ' м — ' + reason, type);
   updateHUD();
-  if (meters >= GOAL && running) { running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus'); }
+
+  if (meters >= GOAL && running) {
+    onWin();
+  }
 }
 
 function resetProgress(reason) {
@@ -366,12 +594,19 @@ function resetProgress(reason) {
   showBanner('🔄 СБРОС!', 'reset');
   addFeed('0 м — ' + reason, 'bad');
   spawnParticles(CAM.cx, H * 0.78, '#ffcc00', 28);
+  beep(150, 0.3);
 }
 
+// ================= СТАРТ / ДЕМО =================
 function startGame() {
-  running = true; meters = 0; likeBuffer = 0; steveYOffset = 0; worldZ = 0;
+  running = true;
+  meters = 0;
+  likeBuffer = 0;
+  steveYOffset = 0;
+  worldZ = 0;
   updateHUD();
   startScreen.style.display = 'none';
+  victoryOverlay.style.display = 'none';
   setStatus('✅ Игра запущена', 'ok');
 }
 
@@ -383,7 +618,11 @@ demoBtn.addEventListener('click', function() {
   demoInterval = setInterval(function() {
     if (!running) return;
     var r = Math.random();
-    if (r < 0.4) { likeBuffer += 25; if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (демо)', 'like'); } else addFeed('+25 лайков (демо)', 'like'); }
+    if (r < 0.4) {
+      likeBuffer += 25;
+      if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (демо)', 'like'); }
+      else addFeed('+25 лайков (демо)', 'like');
+    }
     else if (r < 0.55) doJump(500, 'Роза (демо)', 'gift');
     else if (r < 0.68) doJump(1500, 'Пончик (демо)', 'gift');
     else if (r < 0.76) doJump(2500, 'Сердце из рук (демо)', 'gift');
@@ -395,13 +634,16 @@ demoBtn.addEventListener('click', function() {
   }, 1300);
 });
 
+// ================= TIKTOK =================
 connectBtn.addEventListener('click', function() {
   var username = inputUser.value.trim().replace('@','');
   if (!username) { elStatus.textContent = 'Введи username'; return; }
   connectBtn.disabled = true;
   setStatus('Подключение к серверу...');
   elStatus.textContent = 'Стучимся на ' + WS_URL;
+
   if (ws) { try { ws.close(); } catch(e){} }
+
   var timeout = setTimeout(function() {
     if (!running) {
       setStatus('❌ Сервер не ответил за 8 сек', 'err');
@@ -409,6 +651,7 @@ connectBtn.addEventListener('click', function() {
       connectBtn.disabled = false;
     }
   }, 8000);
+
   try {
     ws = new WebSocket(WS_URL);
     ws.onopen = function() {
@@ -417,22 +660,45 @@ connectBtn.addEventListener('click', function() {
       ws.send(JSON.stringify({ type:'subscribe', uniqueId:username }));
     };
     ws.onmessage = function(ev) { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
-    ws.onerror = function() { clearTimeout(timeout); setStatus('❌ Ошибка WebSocket', 'err'); elStatus.textContent = 'Сервер недоступен'; connectBtn.disabled = false; };
+    ws.onerror = function() {
+      clearTimeout(timeout);
+      setStatus('❌ Ошибка WebSocket', 'err');
+      elStatus.textContent = 'Сервер недоступен';
+      connectBtn.disabled = false;
+    };
     ws.onclose = function() { clearTimeout(timeout); if (running) addFeed('⚠ Соединение закрыто', 'bad'); };
-  } catch (e) { clearTimeout(timeout); setStatus('❌ ' + e.message, 'err'); connectBtn.disabled = false; }
+  } catch (e) {
+    clearTimeout(timeout);
+    setStatus('❌ ' + e.message, 'err');
+    connectBtn.disabled = false;
+  }
 });
 
 function handleEvent(d) {
-  if (d.type === 'connected') { setStatus('✅ Подключено к @' + d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
+  if (d.type === 'connected') {
+    setStatus('✅ Подключено к @' + d.username, 'ok');
+    startGame();
+    reconnectBtn.style.display = 'block';
+    return;
+  }
   if (d.type === 'status') { setStatus(d.text); return; }
-  if (d.type === 'error') { setStatus('❌ ' + d.message, 'err'); elStatus.textContent = 'Ошибка: ' + d.message; connectBtn.disabled = false; return; }
+  if (d.type === 'error') {
+    setStatus('❌ ' + d.message, 'err');
+    elStatus.textContent = 'Ошибка: ' + d.message;
+    connectBtn.disabled = false;
+    return;
+  }
   var user = d.user || 'зритель';
 
   if (d.type === 'like') {
     var cnt = d.count || 1;
     likeBuffer += cnt;
-    if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (' + user + ')', 'like'); }
-    else { addFeed('+' + cnt + ' лайк(ов) от ' + user, 'like'); }
+    if (likeBuffer >= 100) {
+      likeBuffer -= 100;
+      doJump(100, '100 лайков (' + user + ')', 'like');
+    } else {
+      addFeed('+' + cnt + ' лайк(ов) от ' + user, 'like');
+    }
     return;
   }
   if (d.type === 'follow') { doJump(-100, 'Подписка от ' + user, 'bad'); return; }
@@ -443,19 +709,52 @@ function handleEvent(d) {
     var rawName = d.giftName || '';
     var name = rawName.toLowerCase();
     var dCount = (d.diamondCount || 1) * (d.repeatCount || 1);
-    if (name.indexOf('galaxy') >= 0 || name.indexOf('галактик') >= 0 || dCount >= 1000) resetProgress('Галактика от ' + user);
-    else if (name.indexOf('сердце из рук') >= 0 || name.indexOf('heart') >= 0 || name.indexOf('hands') >= 0) doJump(2500, 'Сердце из рук от ' + user, 'gift');
-    else if (name.indexOf('пончик') >= 0 || name.indexOf('donut') >= 0 || name.indexOf('çörek') >= 0) doJump(1500, 'Пончик от ' + user, 'gift');
-    else if (name.indexOf('роза') >= 0 || name.indexOf('rose') >= 0 || name.indexOf('gül') >= 0) doJump(500, 'Роза от ' + user, 'gift');
-    else if (name.indexOf('шляпа') >= 0 || name.indexOf('hat') >= 0 || name.indexOf('mustache') >= 0 || name.indexOf('усы') >= 0) doJump(-1500, 'Диско-шляпа от ' + user, 'bad');
-    else if (name === 'gg' || name.indexOf('gg') >= 0) doJump(-500, 'Подарок GG от ' + user, 'bad');
-    else if (name.indexOf('мишк') >= 0 || name.indexOf('медвед') >= 0 || name.indexOf('bear') >= 0 || name.indexOf('panda') >= 0 || name.indexOf('панда') >= 0) doJump(-2500, 'Мишка/Панда от ' + user, 'bad');
-    else { var m = Math.max(50, Math.min(500, dCount * 5)); doJump(m, (rawName || 'Подарок') + ' от ' + user, 'gift'); }
+
+    if (name.indexOf('galaxy') >= 0 || name.indexOf('галактик') >= 0 || dCount >= 1000) {
+      resetProgress('Галактика от ' + user);
+    }
+    else if (name.indexOf('сердце из рук') >= 0 || name.indexOf('heart') >= 0 || name.indexOf('hands') >= 0) {
+      doJump(2500, 'Сердце из рук от ' + user, 'gift');
+    }
+    else if (name.indexOf('пончик') >= 0 || name.indexOf('donut') >= 0 || name.indexOf('çörek') >= 0) {
+      doJump(1500, 'Пончик от ' + user, 'gift');
+    }
+    else if (name.indexOf('роза') >= 0 || name.indexOf('rose') >= 0 || name.indexOf('gül') >= 0) {
+      doJump(500, 'Роза от ' + user, 'gift');
+    }
+    else if (name.indexOf('шляпа') >= 0 || name.indexOf('hat') >= 0 || name.indexOf('mustache') >= 0 || name.indexOf('усы') >= 0) {
+      doJump(-1500, 'Диско-шляпа от ' + user, 'bad');
+    }
+    else if (name === 'gg' || name.indexOf('gg') >= 0) {
+      doJump(-500, 'Подарок GG от ' + user, 'bad');
+    }
+    else if (name.indexOf('мишк') >= 0 || name.indexOf('медвед') >= 0 || name.indexOf('bear') >= 0 || name.indexOf('panda') >= 0 || name.indexOf('панда') >= 0) {
+      doJump(-2500, 'Мишка/Панда от ' + user, 'bad');
+    }
+    else {
+      var m = Math.max(50, Math.min(500, dCount * 5));
+      doJump(m, (rawName || 'Подарок') + ' от ' + user, 'gift');
+    }
   }
 }
 
-reconnectBtn.addEventListener('click', function() { reconnectBtn.style.display='none'; connectBtn.disabled=false; connectBtn.click(); });
-inputUser.addEventListener('keydown', function(e) { if (e.key === 'Enter') connectBtn.click(); });
+reconnectBtn.addEventListener('click', function() {
+  reconnectBtn.style.display = 'none';
+  connectBtn.disabled = false;
+  connectBtn.click();
+});
+inputUser.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') connectBtn.click();
+});
+
+restartAllBtn.addEventListener('click', function() {
+  wins = 0;
+  try { localStorage.setItem('steve_wins', '0'); } catch(e) {}
+  meters = 0; worldZ = 0;
+  victoryOverlay.style.display = 'none';
+  startScreen.style.display = 'flex';
+  updateHUD();
+});
 
 updateHUD();
 </script>
