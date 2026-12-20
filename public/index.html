@@ -3,46 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Тест кнопок</title>
+<title>Стив Бежит 100 000 м — 3D TikTok Live</title>
 <style>
-  body { margin:0; background:#111; color:#fff; font-family:monospace; text-align:center; padding-top:40px; }
-  h1 { color:#00ff88; font-size:20px; }
-  button { padding:12px 24px; font-size:16px; margin:8px; border:none; border-radius:8px; font-weight:bold; }
-  #startBtn { background:#00cc44; color:#000; }
-  #meters { font-size:26px; color:#00ff88; margin:20px 0; }
-  #status { color:#ffcc00; font-size:13px; margin-top:20px; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { background:#0d0d0d; font-family:'Courier New',monospace; color:#fff; overflow:hidden; height:100%; width:100%; }
+  #game-wrap { position:relative; width:100vw; height:100vh; background:#000; overflow:hidden; }
+  canvas { display:block; width:100%; height:100%; }
+
+  #hud { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; pointer-events:none; font-size:13px; font-weight:bold; text-shadow:2px 2px 0 #000; z-index:3; }
+  .hud-box { background:rgba(0,0,0,.6); padding:5px 9px; border-radius:6px; border:2px solid #555; }
+  #meters { color:#7fff7f; } #meters.negative { color:#ff5555; }
+
+  #progress-wrap { position:absolute; bottom:12px; left:14px; right:14px; height:22px; background:rgba(0,0,0,.65); border:2px solid #555; border-radius:11px; overflow:hidden; z-index:3; }
+  #progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#00ff88,#00ccff); transition:width .15s; }
+  #progress-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; text-shadow:1px 1px 0 #000; }
+
+  #feed { position:absolute; top:52px; left:50%; transform:translateX(-50%); width:240px; max-height:180px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
+  .feed-item { background:rgba(0,0,0,.8); padding:4px 8px; border-radius:5px; font-size:10px; border-left:3px solid #00ff88; animation:fadeIn .3s; text-align:center; }
+  .feed-item.like { border-color:#ff66cc; } .feed-item.gift { border-color:#ffcc00; }
+  .feed-item.sub { border-color:#00ccff; } .feed-item.bad { border-color:#ff3333; }
+  .feed-item.comment { border-color:#aaa; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:none;} }
+
+  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:160px; line-height:1.3; }
+  #status-bar.ok { color:#00ff88; border-color:#00aa44; } #status-bar.err { color:#ff5555; border-color:#aa2222; }
+
+  .side-panel { position:absolute; top:80px; width:142px; z-index:4; background:rgba(0,0,0,.78); border:2px solid #444; border-radius:10px; padding:6px 4px; display:flex; flex-direction:column; gap:3px; pointer-events:none; }
+  #help-panel { left:6px; border-color:#1f8a3a; box-shadow:0 0 12px rgba(0,255,136,.2); }
+  #hurt-panel { right:6px; border-color:#8a1f1f; box-shadow:0 0 12px rgba(255,51,51,.2); }
+  .side-panel h3 { font-size:9px; text-align:center; margin-bottom:2px; }
+  #help-panel h3 { color:#00ff88; }
+  #hurt-panel h3 { color:#ff5555; }
+  .panel-row { display:flex; align-items:center; gap:4px; font-size:8px; line-height:1.15; padding:3px 4px; border-radius:5px; background:rgba(255,255,255,.05); }
+  .panel-row .ico { font-size:13px; width:18px; text-align:center; flex-shrink:0; }
+  .panel-row .txt { flex:1; color:#eee; }
+  .panel-row b { color:#00ff88; display:block; font-size:9px; }
+  #hurt-panel .panel-row b { color:#ff5555; }
+  .panel-row .price { color:#ffcc00; font-size:8px; display:block; }
+
+  #start-screen { position:absolute; inset:0; background:rgba(0,0,0,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; z-index:10; text-align:center; padding:14px; }
+  #start-screen h1 { font-size:19px; color:#00ff88; text-shadow:2px 2px 0 #000; }
+  #start-screen p { font-size:11px; color:#aaa; max-width:330px; line-height:1.5; }
+  input { padding:10px 12px; border-radius:6px; border:2px solid #555; background:#222; color:#fff; font-size:14px; width:88%; max-width:300px; font-family:inherit; text-align:center; }
+  button { padding:11px 18px; background:#00cc44; border:none; border-radius:8px; color:#000; font-weight:bold; font-size:14px; cursor:pointer; font-family:inherit; width:88%; max-width:300px; }
+  button:active { transform:scale(.97); } button:disabled { background:#555; color:#999; }
+  #status { font-size:11px; color:#ffcc00; min-height:26px; max-width:320px; }
+  #reconnect-btn { position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,.75); color:#fff; border:2px solid #555; border-radius:6px; padding:5px 10px; font-size:11px; font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none; }
+
+  #boost-banner {
+    position:absolute; top:36%; left:50%; transform:translate(-50%, -50%) scale(0.8);
+    font-size:21px; font-weight:bold; text-shadow:2px 2px 0 #000;
+    padding:8px 18px; border-radius:10px; z-index:6;
+    opacity:0; pointer-events:none; transition: opacity .25s, transform .25s;
+    white-space:nowrap;
+  }
+  #boost-banner.show { opacity:1; transform:translate(-50%, -50%) scale(1); }
+  #boost-banner.plus { color:#00ff88; background:rgba(0,60,30,.85); border:2px solid #00ff88; }
+  #boost-banner.minus { color:#ff5555; background:rgba(60,0,0,.85); border:2px solid #ff5555; }
+  #boost-banner.reset { color:#ffcc00; background:rgba(60,50,0,.85); border:2px solid #ffcc00; }
 </style>
 </head>
 <body>
-  <h1>Тест игры</h1>
-  <div id="meters">+0 м</div>
-  <button id="startBtn">Запустить демо</button>
-  <div id="status">Ждём нажатия...</div>
+<div id="game-wrap">
+  <canvas id="game"></canvas>
 
+  <div id="hud">
+    <div class="hud-box" id="meters">+0 м</div>
+    <div class="hud-box" id="goal">Цель: 100 000 м</div>
+  </div>
+
+  <div class="side-panel" id="help-panel">
+    <h3>⚡ ПОМОЩЬ</h3>
+    <div class="panel-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b><span class="price">+100 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🌹</span><span class="txt"><b>Роза / Белая роза</b><span class="price">+500 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🍩</span><span class="txt"><b>Пончик (30💎)</b><span class="price">+1500 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🫶</span><span class="txt"><b>Сердце из рук (100💎)</b><span class="price">+2500 м</span></span></div>
+  </div>
+
+  <div class="side-panel" id="hurt-panel">
+    <h3>☠️ ПОМЕШАТЬ</h3>
+    <div class="panel-row bad"><span class="ico">⭐</span><span class="txt"><b>Подписка</b><span class="price">−100 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🇬🇬</span><span class="txt"><b>Подарок GG (1💎)</b><span class="price">−500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🎩</span><span class="txt"><b>Диско-шляпа (299💎)</b><span class="price">−1500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🐻</span><span class="txt"><b>Мишка / Панда</b><span class="price">−2500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🌌</span><span class="txt"><b>Галактика (1000💎)</b><span class="price">СБРОС!</span></span></div>
+  </div>
+
+  <div id="status-bar">Ожидание...</div>
+  <div id="feed"></div>
+  <div id="boost-banner"></div>
+
+  <div id="progress-wrap">
+    <div id="progress-bar"></div>
+    <div id="progress-text">0 / 100 000 м</div>
+  </div>
+
+  <button id="reconnect-btn">⟳ Переподключить</button>
+
+  <div id="start-screen">
+    <h1>🟩 Стив Бежит<br>100 000 метров 3D</h1>
+    <p>Введи TikTok username стримера (без @).<br>Сервер сам слушает эфир.</p>
+    <input id="username" placeholder="TikTok username (без @)" value="mextareezz" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+    <button id="connect-btn">Подключить TikTok</button>
+    <button id="demo-btn" style="background:#ffcc00;">Демо-режим</button>
+    <div id="status"></div>
+  </div>
+</div>
 <script>
-var meters = 0;
-var running = false;
-var interval = null;
-var elMeters = document.getElementById('meters');
-var elStatus = document.getElementById('status');
+var GOAL = 100000;
+var WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+var likeBuffer = 0, meters = 0, running = false, ws = null, demoInterval = null;
 
-document.getElementById('startBtn').onclick = function() {
-  elStatus.textContent = 'Запущено!';
-  running = true;
-  if (interval) clearInterval(interval);
-  interval = setInterval(function() {
-    meters += 100;
-    elMeters.textContent = '+' + meters + ' м';
-  }, 500);
-};
-</script>
-</body>
-</html>', meters < 0);
+var elMeters = document.getElementById('meters');
+var elBar = document.getElementById('progress-bar');
+var elBarText = document.getElementById('progress-text');
+var elFeed = document.getElementById('feed');
+var elStatus = document.getElementById('status');
+var elStatusBar = document.getElementById('status-bar');
+var startScreen = document.getElementById('start-screen');
+var connectBtn = document.getElementById('connect-btn');
+var demoBtn = document.getElementById('demo-btn');
+var inputUser = document.getElementById('username');
+var reconnectBtn = document.getElementById('reconnect-btn');
+var boostBanner = document.getElementById('boost-banner');
+
+function setStatus(t, c) { elStatusBar.textContent = t; elStatusBar.className = c || ''; }
+function addFeed(text, type) {
+  var div = document.createElement('div');
+  div.className = 'feed-item ' + (type || '');
+  div.textContent = text;
+  elFeed.insertBefore(div, elFeed.firstChild);
+  while (elFeed.children.length > 4) elFeed.removeChild(elFeed.lastChild);
+  setTimeout(function(){ div.style.opacity='0'; div.style.transition='.5s'; }, 3200);
+  setTimeout(function(){ if (div.parentNode) div.parentNode.removeChild(div); }, 3800);
+}
+function showBanner(text, kind) {
+  boostBanner.textContent = text;
+  boostBanner.className = 'show ' + kind;
+  clearTimeout(showBanner._t);
+  showBanner._t = setTimeout(function(){ boostBanner.className=''; }, 1100);
+}
+function updateHUD() {
+  elMeters.textContent = (meters >= 0 ? '+' : '') + Math.floor(meters).toLocaleString('ru') + ' м';
+  elMeters.classList.toggle('negative', meters < 0);
   elBar.style.width = Math.min(100, (meters / GOAL) * 100) + '%';
   elBarText.textContent = Math.floor(meters).toLocaleString('ru') + ' / ' + GOAL.toLocaleString('ru') + ' м';
 }
 
-// ===== CANVAS ПСЕВДО-3D =====
 var canvas = document.getElementById('game');
 var ctx = canvas.getContext('2d');
 var W = 0, H = 0, DPR = 1;
@@ -65,21 +172,14 @@ function project(x, y, z) {
 }
 
 var worldZ = 0, steveBob = 0, steveYOffset = 0;
-
 var trees = [];
 for (var i = 0; i < 14; i++) trees.push({ x: (Math.random() > 0.5 ? 1 : -1) * (9 + Math.random() * 12), z: Math.random() * 100 });
 var clouds = [];
 for (var i = 0; i < 7; i++) clouds.push({ x: (Math.random() - 0.5) * 60, y: 16 + Math.random() * 8, z: Math.random() * 100, w: 8 + Math.random() * 8 });
 var particles = [];
 function spawnParticles(x, y, color, count) {
-  for (var i = 0; i < count; i++) particles.push({
-    x: x, y: y,
-    vx: (Math.random() - 0.5) * 260,
-    vy: -Math.random() * 220 - 40,
-    life: 0.9 + Math.random() * 0.4, color: color
-  });
+  for (var i = 0; i < count; i++) particles.push({ x: x, y: y, vx:(Math.random()-0.5)*260, vy:-Math.random()*220-40, life:0.9+Math.random()*0.4, color:color });
 }
-
 function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
   ctx.fillStyle = colorSide;
   ctx.fillRect(screenX - width/2, screenY - height, width, height);
@@ -91,13 +191,9 @@ function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
   ctx.lineTo(screenX, screenY - height + width * 0.35);
   ctx.closePath(); ctx.fill();
 }
-
 function drawSteve(cx, cy, scale) {
-  var u = scale;
-  var bob = Math.sin(steveBob) * 0.15 * u;
-  var swing = Math.sin(steveBob) * 0.8;
-  ctx.save();
-  ctx.translate(cx, cy + bob);
+  var u = scale, bob = Math.sin(steveBob) * 0.15 * u, swing = Math.sin(steveBob) * 0.8;
+  ctx.save(); ctx.translate(cx, cy + bob);
 
   ctx.fillStyle = '#3f3fb5';
   ctx.save(); ctx.translate(-0.45*u, -1.35*u); ctx.rotate(swing * 0.5);
@@ -106,8 +202,7 @@ function drawSteve(cx, cy, scale) {
   ctx.save(); ctx.translate(0.45*u, -1.35*u); ctx.rotate(-swing * 0.5);
   ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
 
-  ctx.fillStyle = '#2bb8c4';
-  ctx.fillRect(-0.85*u, -3.35*u, 1.7*u, 2.0*u);
+  ctx.fillStyle = '#2bb8c4'; ctx.fillRect(-0.85*u, -3.35*u, 1.7*u, 2.0*u);
 
   ctx.fillStyle = '#2bb8c4';
   ctx.save(); ctx.translate(-1.22*u, -3.0*u); ctx.rotate(-swing * 0.7);
@@ -116,27 +211,18 @@ function drawSteve(cx, cy, scale) {
   ctx.save(); ctx.translate(1.22*u, -3.0*u); ctx.rotate(swing * 0.7);
   ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
 
-  ctx.fillStyle = '#c68642';
-  ctx.fillRect(-0.75*u, -4.85*u, 1.5*u, 1.5*u);
-  ctx.fillStyle = '#3d2a1a';
-  ctx.fillRect(-0.8*u, -4.85*u, 1.6*u, 1.15*u);
-  ctx.fillRect(-0.82*u, -4.9*u, 1.64*u, 0.45*u);
+  ctx.fillStyle = '#c68642'; ctx.fillRect(-0.75*u, -4.85*u, 1.5*u, 1.5*u);
+  ctx.fillStyle = '#3d2a1a'; ctx.fillRect(-0.8*u, -4.85*u, 1.6*u, 1.15*u); ctx.fillRect(-0.82*u, -4.9*u, 1.64*u, 0.45*u);
   ctx.restore();
 }
-
-function render(dt) {
-  CAM.cx = W / 2;
-  CAM.horizon = H * 0.42;
-  CAM.fov = W * 0.75;
-
-  var sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 40);
-  sky.addColorStop(0, '#5cb3ff');
-  sky.addColorStop(1, '#b6e3ff');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, CAM.horizon + 40);
+  function render(dt) {
+  CAM.cx = W / 2; CAM.horizon = H * 0.42; CAM.fov = W * 0.75;
+  var sky = ctx.createLinearGradient(0,0,0,CAM.horizon + 40);
+  sky.addColorStop(0,'#5cb3ff'); sky.addColorStop(1,'#b6e3ff');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,W,CAM.horizon + 40);
 
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  clouds.forEach(function(c) {
+  clouds.forEach(function(c){
     var depth = c.z + CAM.camBack;
     if (depth <= 0.5) { c.z += 100; return; }
     var scale = CAM.fov / depth;
@@ -148,17 +234,15 @@ function render(dt) {
 
   var sunX = W * 0.78, sunY = H * 0.13;
   var sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 55);
-  sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
-  sunGrad.addColorStop(0.4, 'rgba(255,240,150,0.8)');
-  sunGrad.addColorStop(1, 'rgba(255,240,150,0)');
+  sunGrad.addColorStop(0,'rgba(255,255,200,1)');
+  sunGrad.addColorStop(0.4,'rgba(255,240,150,0.8)');
+  sunGrad.addColorStop(1,'rgba(255,240,150,0)');
   ctx.fillStyle = sunGrad;
   ctx.beginPath(); ctx.arc(sunX, sunY, 55, 0, Math.PI*2); ctx.fill();
 
-  var groundGrad = ctx.createLinearGradient(0, CAM.horizon + 30, 0, H);
-  groundGrad.addColorStop(0, '#7fd04a');
-  groundGrad.addColorStop(1, '#4a9e3a');
-  ctx.fillStyle = groundGrad;
-  ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
+  var groundGrad = ctx.createLinearGradient(0, CAM.horizon+30, 0, H);
+  groundGrad.addColorStop(0,'#7fd04a'); groundGrad.addColorStop(1,'#4a9e3a');
+  ctx.fillStyle = groundGrad; ctx.fillRect(0, CAM.horizon+30, W, H - CAM.horizon - 30);
 
   ctx.fillStyle = '#6bbf3a';
   ctx.beginPath();
@@ -176,8 +260,7 @@ function render(dt) {
     var p3 = project(3, 0, z + 2.5), p4 = project(-3, 0, z + 2.5);
     if (!p3 || !p4) continue;
     ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-    ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+    ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p4.x,p4.y);
     ctx.closePath(); ctx.fill();
   }
 
@@ -188,7 +271,7 @@ function render(dt) {
     { x: W*0.20, h:H*0.15, w:W*0.16 },
     { x: W*0.34, h:H*0.13, w:W*0.14 }
   ];
-  mountains.forEach(function(m) {
+  mountains.forEach(function(m){
     ctx.fillStyle = '#7a8fa6';
     ctx.beginPath();
     ctx.moveTo(CAM.cx + m.x - m.w/2, CAM.horizon + 40);
@@ -204,12 +287,12 @@ function render(dt) {
   });
 
   var drawables = [];
-  trees.forEach(function(t) {
+  trees.forEach(function(t){
     var realZ = ((t.z - worldZ) % 100 + 100) % 100;
     drawables.push({ x: t.x, realZ: realZ });
   });
-  drawables.sort(function(a, b) { return b.realZ - a.realZ; });
-  drawables.forEach(function(t) {
+  drawables.sort(function(a,b){ return b.realZ - a.realZ; });
+  drawables.forEach(function(t){
     var depth = t.realZ + CAM.camBack;
     if (depth <= 0.5) return;
     var scale = CAM.fov / depth;
@@ -234,8 +317,7 @@ function render(dt) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt;
     if (p.life <= 0) { particles.splice(i, 1); continue; }
     ctx.globalAlpha = Math.min(1, p.life);
-    ctx.fillStyle = p.color;
-    ctx.fillRect(p.x, p.y, 5, 5);
+    ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 5, 5);
   }
   ctx.globalAlpha = 1;
 }
@@ -244,22 +326,16 @@ var lastT = performance.now();
 function loop(now) {
   var dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
-
   if (running) {
     var speed = 14 + (meters / GOAL) * 30;
     worldZ += speed * dt;
     steveBob += dt * speed * 0.9;
     meters += speed * dt * 0.6;
-    if (meters >= GOAL) {
-      meters = GOAL; running = false;
-      addFeed('🏆 ПОБЕДА! 100 000 м', 'sub');
-      showBanner('🏆 ПОБЕДА!', 'plus');
-    }
+    if (meters >= GOAL) { meters = GOAL; running = false; addFeed('🏆 ПОБЕДА! 100 000 м', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus'); }
     updateHUD();
   } else {
     steveBob += dt * 2;
   }
-
   steveYOffset += (0 - steveYOffset) * 0.1;
   render(dt);
   requestAnimationFrame(loop);
@@ -279,11 +355,9 @@ function doJump(amount, reason, type) {
     showBanner(amount + ' м', 'minus');
     spawnParticles(CAM.cx, H * 0.78, '#ff3333', 18);
   }
-  addFeed((amount>=0?'+':'') + amount + ' м — ' + reason, type);
+  addFeed((amount >= 0 ? '+' : '') + amount + ' м — ' + reason, type);
   updateHUD();
-  if (meters >= GOAL && running) {
-    running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus');
-  }
+  if (meters >= GOAL && running) { running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus'); }
 }
 
 function resetProgress(reason) {
@@ -294,1233 +368,96 @@ function resetProgress(reason) {
   spawnParticles(CAM.cx, H * 0.78, '#ffcc00', 28);
 }
 
-// ===== ГЛАВНОЕ: ЗАПУСК ИГРЫ =====
 function startGame() {
-  running = true;
-  meters = 0;
-  likeBuffer = 0;
-  steveYOffset = 0;
-  worldZ = 0;
+  running = true; meters = 0; likeBuffer = 0; steveYOffset = 0; worldZ = 0;
   updateHUD();
   startScreen.style.display = 'none';
   setStatus('✅ Игра запущена', 'ok');
 }
 
-// ===== КНОПКА ДЕМО =====
 demoBtn.addEventListener('click', function() {
   elStatus.textContent = 'Запуск демо...';
   startGame();
   addFeed('▶ Демо-режим запущен', 'sub');
-
   if (demoInterval) clearInterval(demoInterval);
   demoInterval = setInterval(function() {
     if (!running) return;
     var r = Math.random();
-    if (r < 0.4) {
-      likeBuffer += 25;
-      if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (демо)', 'like'); }
-      else addFeed('+25 лайков (демо)', 'like');
-    }
+    if (r < 0.4) { likeBuffer += 25; if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (демо)', 'like'); } else addFeed('+25 лайков (демо)', 'like'); }
     else if (r < 0.55) doJump(500, 'Роза (демо)', 'gift');
     else if (r < 0.68) doJump(1500, 'Пончик (демо)', 'gift');
-    else if (r < 0.76) doJump(2500, 'Сердце из рук (anvas.height = H * DPR;
-  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-window.addEventListener('resize', resize);
-resize();
+    else if (r < 0.76) doJump(2500, 'Сердце из рук (демо)', 'gift');
+    else if (r < 0.83) doJump(-100, 'Подписка (демо)', 'bad');
+    else if (r < 0.89) doJump(-500, 'Подарок GG (демо)', 'bad');
+    else if (r < 0.94) doJump(-1500, 'Диско-шляпа (демо)', 'bad');
+    else if (r < 0.98) doJump(-2500, 'Мишка/Панда (демо)', 'bad');
+    else resetProgress('Галактика (демо)');
+  }, 1300);
+});
 
-const CAM = { cx: 0, horizon: 0, fov: 420, camHeight: 4.5, camBack: 9 };
-function project(x, y, z) {
-  const depth = z + CAM.camBack;
-  if (depth <= 0.1) return null;
-  const scale = CAM.fov / depth;
-  return { x: CAM.cx + x * scale, y: CAM.horizon + (CAM.camHeight - y) * scale, s: scale };
-}
-
-let worldZ = 0, steveBob = 0, steveYOffset = 0;
-
-const trees = [];
-for (let i = 0; i < 14; i++) trees.push({ x: (Math.random() > 0.5 ? 1 : -1) * (9 + Math.random() * 12), z: Math.random() * 100 });
-const clouds = [];
-for (let i = 0; i < 7; i++) clouds.push({ x: (Math.random() - 0.5) * 60, y: 16 + Math.random() * 8, z: Math.random() * 100, w: 8 + Math.random() * 8 });
-const particles = [];
-function spawnParticles(x, y, color, count) {
-  for (let i = 0; i < count; i++) particles.push({
-    x, y, vx:(Math.random()-0.5)*260, vy:-Math.random()*220-40,
-    life:0.9+Math.random()*0.4, color
-  });
-}
-
-function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
-  ctx.fillStyle = colorSide;
-  ctx.fillRect(screenX - width/2, screenY - height, width, height);
-  ctx.fillStyle = colorTop;
-  ctx.beginPath();
-  ctx.moveTo(screenX - width/2, screenY - height);
-  ctx.lineTo(screenX, screenY - height - width * 0.35);
-  ctx.lineTo(screenX + width/2, screenY - height);
-  ctx.lineTo(screenX, screenY - height + width * 0.35);
-  ctx.closePath(); ctx.fill();
-}
-
-function drawSteve(cx, cy, scale) {
-  const u = scale;
-  const bob = Math.sin(steveBob) * 0.15 * u;
-  const swing = Math.sin(steveBob) * 0.8;
-  ctx.save();
-  ctx.translate(cx, cy + bob);
-
-  ctx.fillStyle = '#3f3fb5';
-  ctx.save(); ctx.translate(-0.45*u, -1.35*u); ctx.rotate(swing * 0.5);
-  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
-  ctx.fillStyle = '#3f3fb5';
-  ctx.save(); ctx.translate(0.45*u, -1.35*u); ctx.rotate(-swing * 0.5);
-  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
-
-  ctx.fillStyle = '#2bb8c4';
-  ctx.fillRect(-0.85*u, -3.35*u, 1.7*u, 2.0*u);
-
-  ctx.fillStyle = '#2bb8c4';
-  ctx.save(); ctx.translate(-1.22*u, -3.0*u); ctx.rotate(-swing * 0.7);
-  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
-  ctx.fillStyle = '#2bb8c4';
-  ctx.save(); ctx.translate(1.22*u, -3.0*u); ctx.rotate(swing * 0.7);
-  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
-
-  ctx.fillStyle = '#c68642';
-  ctx.fillRect(-0.75*u, -4.85*u, 1.5*u, 1.5*u);
-  ctx.fillStyle = '#3d2a1a';
-  ctx.fillRect(-0.8*u, -4.85*u, 1.6*u, 1.15*u);
-  ctx.fillRect(-0.82*u, -4.9*u, 1.64*u, 0.45*u);
-
-  ctx.restore();
-}
-
-function render(dt) {
-  CAM.cx = W / 2;
-  CAM.horizon = H * 0.42;
-  CAM.fov = W * 0.75;
-
-  const sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 40);
-  sky.addColorStop(0, '#5cb3ff');
-  sky.addColorStop(1, '#b6e3ff');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, CAM.horizon + 40);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  clouds.forEach(c => {
-    const depth = c.z + CAM.camBack;
-    if (depth <= 0.5) { c.z += 100; return; }
-    const scale = CAM.fov / depth;
-    const sx = CAM.cx + c.x * scale;
-    const sy = CAM.horizon + (CAM.camHeight - c.y) * scale;
-    const w = c.w * scale, h = w * 0.35;
-    ctx.fillRect(sx - w/2, sy - h/2, w, h);
-  });
-
-  const sunX = W * 0.78, sunY = H * 0.13;
-  const sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 55);
-  sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
-  sunGrad.addColorStop(0.4, 'rgba(255,240,150,0.8)');
-  sunGrad.addColorStop(1, 'rgba(255,240,150,0)');
-  ctx.fillStyle = sunGrad;
-  ctx.beginPath(); ctx.arc(sunX, sunY, 55, 0, Math.PI*2); ctx.fill();
-
-  const groundGrad = ctx.createLinearGradient(0, CAM.horizon + 30, 0, H);
-  groundGrad.addColorStop(0, '#7fd04a');
-  groundGrad.addColorStop(1, '#4a9e3a');
-  ctx.fillStyle = groundGrad;
-  ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
-
-  ctx.fillStyle = '#6bbf3a';
-  ctx.beginPath();
-  ctx.moveTo(CAM.cx - 40, CAM.horizon + 30);
-  ctx.lineTo(CAM.cx + 40, CAM.horizon + 30);
-  ctx.lineTo(CAM.cx + W * 0.45, H);
-  ctx.lineTo(CAM.cx - W * 0.45, H);
-  ctx.closePath(); ctx.fill();
-
-  for (let i = 0; i < 14; i++) {
-    const z = ((i * 6) - (worldZ % 6));
-    const p1 = project(-3, 0, z), p2 = project(3, 0, z);
-    if (!p1 || !p2) continue;
-    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-    const p3 = project(3, 0, z + 2.5), p4 = project(-3, 0, z + 2.5);
-    if (!p3 || !p4) continue;
-    ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-    ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
-    ctx.closePath(); ctx.fill();
-  }
-
-  const mountains = [
-    { x:-W*0.28, h:H*0.16, w:W*0.18 },
-    { x:-W*0.12, h:H*0.22, w:W*0.20 },
-    { x: W*0.04, h:H*0.19, w:W*0.18 },
-    { x: W*0.20, h:H*0.15, w:W*0.16 },
-    { x: W*0.34, h:H*0.13, w:W*0.14 }
-  ];
-  mountains.forEach(m => {
-    ctx.fillStyle = '#7a8fa6';
-    ctx.beginPath();
-    ctx.moveTo(CAM.cx + m.x - m.w/2, CAM.horizon + 40);
-    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
-    ctx.lineTo(CAM.cx + m.x + m.w/2, CAM.horizon + 40);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.moveTo(CAM.cx + m.x - m.w*0.15, CAM.horizon + 40 - m.h*0.72);
-    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
-    ctx.lineTo(CAM.cx + m.x + m.w*0.15, CAM.horizon + 40 - m.h*0.72);
-    ctx.closePath(); ctx.fill();
-  });
-
-  const drawables = [];
-  trees.forEach(t => {
-    const realZ = ((t.z - worldZ) % 100 + 100) % 100;
-    drawables.push({ ...t, realZ });
-  });
-  drawables.sort((a, b) => b.realZ - a.realZ);
-  drawables.forEach(t => {
-    const depth = t.realZ + CAM.camBack;
-    if (depth <= 0.5) return;
-    const scale = CAM.fov / depth;
-    const baseX = CAM.cx + t.x * scale;
-    const baseY = CAM.horizon + CAM.camHeight * scale;
-    const blockW = 1.4 * scale, trunkH = 3 * scale, leavesH = 1.8 * scale;
-    drawBlockColumn(baseX, baseY, blockW * 0.6, trunkH, '#8b5a2b', '#6b4423');
-    ctx.fillStyle = '#2e7d32';
-    ctx.fillRect(baseX - blockW*1.2, baseY - trunkH - leavesH, blockW*2.4, leavesH);
-    ctx.fillStyle = '#3a9e40';
-    ctx.fillRect(baseX - blockW*0.9, baseY - trunkH - leavesH*1.7, blockW*1.8, leavesH*0.8);
-  });
-
-  const steveScreen = project(0, 0, 0);
-  if (steveScreen) {
-    const steveScale = Math.min(56, Math.max(38, steveScreen.s * 0.55));
-    drawSteve(CAM.cx, H * 0.82 + steveYOffset, steveScale);
-  }
-
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt;
-    if (p.life <= 0) { particles.splice(i, 1); continue; }
-    ctx.globalAlpha = Math.min(1, p.life);
-    ctx.fillStyle = p.color;
-    ctx.fillRect(p.x, p.y, 5, 5);
-  }
-  ctx.globalAlpha = 1;
-}
-
-let lastT = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000);
-  lastT = now;
-
-  if (running) {
-    const speed = 14 + (meters / GOAL) * 30;
-    worldZ += speed * dt;
-    steveBob += dt * speed * 0.9;
-    meters += speed * dt * 0.6;
-    if (meters >= GOAL) {
-      meters = GOAL; running = false;
-      addFeed('🏆 ПОБЕДА! 100 000 м', 'sub');
-      showBanner('🏆 ПОБЕДА!', 'plus');
-    }
-    updateHUD();
-  } else {
-    steveBob += dt * 2;
-  }
-
-  steveYOffset += (0 - steveYOffset) * 0.1;
-  render(dt);
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-function doJump(amount, reason, type) {
-  meters += amount;
-  if (meters < 0) meters = 0;
-  if (meters > GOAL) meters = GOAL;
-  if (amount >= 0) {
-    steveYOffset = -amount * 0.004 - 12;
-    showBanner(`+${amount} м`, 'plus');
-    spawnParticles(CAM.cx, H * 0.78, '#00ff88', 18);
-  } else {
-    steveYOffset = 14;
-    showBanner(`${amount} м`, 'minus');
-    spawnParticles(CAM.cx, H * 0.78, '#ff3333', 18);
-  }
-  addFeed(`${amount>=0?'+':''}${amount} м — ${reason}`, type);
-  updateHUD();
-  if (meters >= GOAL && running) {
-    running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus');
-  }
-}
-
-function resetProgress(reason) {
-  meters = 0; worldZ = 0;
-  updateHUD();
-  showBanner('🔄 СБРОС!', 'reset');
-  addFeed(`0 м — ${reason}`, 'bad');
-  spawnParticles(CAM.cx, H * 0.78, '#ffcc00', 28);
-}
-
-function connectTikTok() {
-  const username = inputUser.value.trim().replace('@','');
+connectBtn.addEventListener('click', function() {
+  var username = inputUser.value.trim().replace('@','');
   if (!username) { elStatus.textContent = 'Введи username'; return; }
   connectBtn.disabled = true;
   setStatus('Подключение к серверу...');
+  elStatus.textContent = 'Стучимся на ' + WS_URL;
   if (ws) { try { ws.close(); } catch(e){} }
-  ws = new WebSocket(WS_URL);
-  ws.onopen = () => {
-    setStatus('Подключаемся к @'+username+'...');
-    ws.send(JSON.stringify({ type:'subscribe', uniqueId:username }));
-  };
-  ws.onmessage = ev => { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
-  ws.onerror = () => { setStatus('❌ Сервер недоступен', 'err'); connectBtn.disabled = false; };
-  ws.onclose = () => { if (running) addFeed('⚠ Соединение закрыто', 'bad'); };
-}
-
-// ============ ЛОГИКА ПОДАРКОВ ============
-function handleEvent(d) {
-  if (d.type === 'connected') { setStatus('✅ Подключено к @'+d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
-  if (d.type === 'status') { setStatus(d.text); return; }
-  if (d.type === 'error') { setStatus('❌ '+d.message, 'err'); elStatus.textContent = 'Ошибка: '+d.message; connectBtn.disabled = false; return; }
-  const user = d.user || 'зритель';
-
-  // Лайки: 100 лайков = +100 м
-  if (d.type === 'like') {
-    const cnt = d.count || 1;
-    likeBuffer += cnt;
-    if (likeBuffer >= 100) {
-      likeBuffer -= 100;
-      doJump(100, `100 лайков (${user})`, 'like');
-    } else {
-      addFeed(`+${cnt} лайк(ов) от ${useidth = W + 'px'; canvas.style.height = H + 'px';
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-window.addEventListener('resize', resize);
-resize();
-
-const CAM = { cx: 0, horizon: 0, fov: 420, camHeight: 4.5, camBack: 9 };
-function project(x, y, z) {
-  const depth = z + CAM.camBack;
-  if (depth <= 0.1) return null;
-  const scale = CAM.fov / depth;
-  return { x: CAM.cx + x * scale, y: CAM.horizon + (CAM.camHeight - y) * scale, s: scale };
-}
-
-let worldZ = 0, steveBob = 0, steveYOffset = 0;
-
-const trees = [];
-for (let i = 0; i < 14; i++) trees.push({ x: (Math.random() > 0.5 ? 1 : -1) * (9 + Math.random() * 12), z: Math.random() * 100 });
-const clouds = [];
-for (let i = 0; i < 7; i++) clouds.push({ x: (Math.random() - 0.5) * 60, y: 16 + Math.random() * 8, z: Math.random() * 100, w: 8 + Math.random() * 8 });
-const particles = [];
-function spawnParticles(x, y, color, count) {
-  for (let i = 0; i < count; i++) particles.push({
-    x, y, vx:(Math.random()-0.5)*260, vy:-Math.random()*220-40,
-    life:0.9+Math.random()*0.4, color
-  });
-}
-
-function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
-  ctx.fillStyle = colorSide;
-  ctx.fillRect(screenX - width/2, screenY - height, width, height);
-  ctx.fillStyle = colorTop;
-  ctx.beginPath();
-  ctx.moveTo(screenX - width/2, screenY - height);
-  ctx.lineTo(screenX, screenY - height - width * 0.35);
-  ctx.lineTo(screenX + width/2, screenY - height);
-  ctx.lineTo(screenX, screenY - height + width * 0.35);
-  ctx.closePath(); ctx.fill();
-}
-
-function drawSteve(cx, cy, scale) {
-  const u = scale;
-  const bob = Math.sin(steveBob) * 0.15 * u;
-  const swing = Math.sin(steveBob) * 0.8;
-  ctx.save();
-  ctx.translate(cx, cy + bob);
-
-  ctx.fillStyle = '#3f3fb5';
-  ctx.save(); ctx.translate(-0.45*u, -1.35*u); ctx.rotate(swing * 0.5);
-  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
-  ctx.fillStyle = '#3f3fb5';
-  ctx.save(); ctx.translate(0.45*u, -1.35*u); ctx.rotate(-swing * 0.5);
-  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
-
-  ctx.fillStyle = '#2bb8c4';
-  ctx.fillRect(-0.85*u, -3.35*u, 1.7*u, 2.0*u);
-
-  ctx.fillStyle = '#2bb8c4';
-  ctx.save(); ctx.translate(-1.22*u, -3.0*u); ctx.rotate(-swing * 0.7);
-  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
-  ctx.fillStyle = '#2bb8c4';
-  ctx.save(); ctx.translate(1.22*u, -3.0*u); ctx.rotate(swing * 0.7);
-  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
-
-  ctx.fillStyle = '#c68642';
-  ctx.fillRect(-0.75*u, -4.85*u, 1.5*u, 1.5*u);
-  ctx.fillStyle = '#3d2a1a';
-  ctx.fillRect(-0.8*u, -4.85*u, 1.6*u, 1.15*u);
-  ctx.fillRect(-0.82*u, -4.9*u, 1.64*u, 0.45*u);
-
-  ctx.restore();
-}
-
-function render(dt) {
-  CAM.cx = W / 2;
-  CAM.horizon = H * 0.42;
-  CAM.fov = W * 0.75;
-
-  const sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 40);
-  sky.addColorStop(0, '#5cb3ff');
-  sky.addColorStop(1, '#b6e3ff');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, CAM.horizon + 40);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  clouds.forEach(c => {
-    const depth = c.z + CAM.camBack;
-    if (depth <= 0.5) { c.z += 100; return; }
-    const scale = CAM.fov / depth;
-    const sx = CAM.cx + c.x * scale;
-    const sy = CAM.horizon + (CAM.camHeight - c.y) * scale;
-    const w = c.w * scale, h = w * 0.35;
-    ctx.fillRect(sx - w/2, sy - h/2, w, h);
-  });
-
-  const sunX = W * 0.78, sunY = H * 0.13;
-  const sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 55);
-  sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
-  sunGrad.addColorStop(0.4, 'rgba(255,240,150,0.8)');
-  sunGrad.addColorStop(1, 'rgba(255,240,150,0)');
-  ctx.fillStyle = sunGrad;
-  ctx.beginPath(); ctx.arc(sunX, sunY, 55, 0, Math.PI*2); ctx.fill();
-
-  const groundGrad = ctx.createLinearGradient(0, CAM.horizon + 30, 0, H);
-  groundGrad.addColorStop(0, '#7fd04a');
-  groundGrad.addColorStop(1, '#4a9e3a');
-  ctx.fillStyle = groundGrad;
-  ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
-
-  ctx.fillStyle = '#6bbf3a';
-  ctx.beginPath();
-  ctx.moveTo(CAM.cx - 40, CAM.horizon + 30);
-  ctx.lineTo(CAM.cx + 40, CAM.horizon + 30);
-  ctx.lineTo(CAM.cx + W * 0.45, H);
-  ctx.lineTo(CAM.cx - W * 0.45, H);
-  ctx.closePath(); ctx.fill();
-
-  for (let i = 0; i < 14; i++) {
-    const z = ((i * 6) - (worldZ % 6));
-    const p1 = project(-3, 0, z), p2 = project(3, 0, z);
-    if (!p1 || !p2) continue;
-    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-    const p3 = project(3, 0, z + 2.5), p4 = project(-3, 0, z + 2.5);
-    if (!p3 || !p4) continue;
-    ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-    ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
-    ctx.closePath(); ctx.fill();
-  }
-
-  const mountains = [
-    { x:-W*0.28, h:H*0.16, w:W*0.18 },
-    { x:-W*0.12, h:H*0.22, w:W*0.20 },
-    { x: W*0.04, h:H*0.19, w:W*0.18 },
-    { x: W*0.20, h:H*0.15, w:W*0.16 },
-    { x: W*0.34, h:H*0.13, w:W*0.14 }
-  ];
-  mountains.forEach(m => {
-    ctx.fillStyle = '#7a8fa6';
-    ctx.beginPath();
-    ctx.moveTo(CAM.cx + m.x - m.w/2, CAM.horizon + 40);
-    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
-    ctx.lineTo(CAM.cx + m.x + m.w/2, CAM.horizon + 40);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.moveTo(CAM.cx + m.x - m.w*0.15, CAM.horizon + 40 - m.h*0.72);
-    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
-    ctx.lineTo(CAM.cx + m.x + m.w*0.15, CAM.horizon + 40 - m.h*0.72);
-    ctx.closePath(); ctx.fill();
-  });
-
-  const drawables = [];
-  trees.forEach(t => {
-    const realZ = ((t.z - worldZ) % 100 + 100) % 100;
-    drawables.push({ ...t, realZ });
-  });
-  drawables.sort((a, b) => b.realZ - a.realZ);
-  drawables.forEach(t => {
-    const depth = t.realZ + CAM.camBack;
-    if (depth <= 0.5) return;
-    const scale = CAM.fov / depth;
-    const baseX = CAM.cx + t.x * scale;
-    const baseY = CAM.horizon + CAM.camHeight * scale;
-    const blockW = 1.4 * scale, trunkH = 3 * scale, leavesH = 1.8 * scale;
-    drawBlockColumn(baseX, baseY, blockW * 0.6, trunkH, '#8b5a2b', '#6b4423');
-    ctx.fillStyle = '#2e7d32';
-    ctx.fillRect(baseX - blockW*1.2, baseY - trunkH - leavesH, blockW*2.4, leavesH);
-    ctx.fillStyle = '#3a9e40';
-    ctx.fillRect(baseX - blockW*0.9, baseY - trunkH - leavesH*1.7, blockW*1.8, leavesH*0.8);
-  });
-
-  const steveScreen = project(0, 0, 0);
-  if (steveScreen) {
-    const steveScale = Math.min(56, Math.max(38, steveScreen.s * 0.55));
-    drawSteve(CAM.cx, H * 0.82 + steveYOffset, steveScale);
-  }
-
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt;
-    if (p.life <= 0) { particles.splice(i, 1); continue; }
-    ctx.globalAlpha = Math.min(1, p.life);
-    ctx.fillStyle = p.color;
-    ctx.fillRect(p.x, p.y, 5, 5);
-  }
-  ctx.globalAlpha = 1;
-}
-
-let lastT = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000);
-  lastT = now;
-
-  if (running) {
-    const speed = 14 + (meters / GOAL) * 30;
-    worldZ += speed * dt;
-    steveBob += dt * speed * 0.9;
-    meters += speed * dt * 0.6;
-    if (meters >= GOAL) {
-      meters = GOAL; running = false;
-      addFeed('🏆 ПОБЕДА! 100 000 м', 'sub');
-      showBanner('🏆 ПОБЕДА!', 'plus');
+  var timeout = setTimeout(function() {
+    if (!running) {
+      setStatus('❌ Сервер не ответил за 8 сек', 'err');
+      elStatus.textContent = 'Проверь что Railway запущен и эфир идёт.';
+      connectBtn.disabled = false;
     }
-    updateHUD();
-  } else {
-    steveBob += dt * 2;
-  }
+  }, 8000);
+  try {
+    ws = new WebSocket(WS_URL);
+    ws.onopen = function() {
+      clearTimeout(timeout);
+      setStatus('Сервер отвечает, подключаемся к @' + username + '...');
+      ws.send(JSON.stringify({ type:'subscribe', uniqueId:username }));
+    };
+    ws.onmessage = function(ev) { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
+    ws.onerror = function() { clearTimeout(timeout); setStatus('❌ Ошибка WebSocket', 'err'); elStatus.textContent = 'Сервер недоступен'; connectBtn.disabled = false; };
+    ws.onclose = function() { clearTimeout(timeout); if (running) addFeed('⚠ Соединение закрыто', 'bad'); };
+  } catch (e) { clearTimeout(timeout); setStatus('❌ ' + e.message, 'err'); connectBtn.disabled = false; }
+});
 
-  steveYOffset += (0 - steveYOffset) * 0.1;
-  render(dt);
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-function doJump(amount, reason, type) {
-  meters += amount;
-  if (meters < 0) meters = 0;
-  if (meters > GOAL) meters = GOAL;
-  if (amount >= 0) {
-    steveYOffset = -amount * 0.004 - 12;
-    showBanner(`+${amount} м`, 'plus');
-    spawnParticles(CAM.cx, H * 0.78, '#00ff88', 18);
-  } else {
-    steveYOffset = 14;
-    showBanner(`${amount} м`, 'minus');
-    spawnParticles(CAM.cx, H * 0.78, '#ff3333', 18);
-  }
-  addFeed(`${amount>=0?'+':''}${amount} м — ${reason}`, type);
-  updateHUD();
-  if (meters >= GOAL && running) {
-    running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus');
-  }
-}
-
-function resetProgress(reason) {
-  meters = 0; worldZ = 0;
-  updateHUD();
-  showBanner('🔄 СБРОС!', 'reset');
-  addFeed(`0 м — ${reason}`, 'bad');
-  spawnParticles(CAM.cx, H * 0.78, '#ffcc00', 28);
-}
-
-function connectTikTok() {
-  const username = inputUser.value.trim().replace('@','');
-  if (!username) { elStatus.textContent = 'Введи username'; return; }
-  connectBtn.disabled = true;
-  setStatus('Подключение к серверу...');
-  if (ws) { try { ws.close(); } catch(e){} }
-  ws = new WebSocket(WS_URL);
-  ws.onopen = () => {
-    setStatus('Подключаемся к @'+username+'...');
-    ws.send(JSON.stringify({ type:'subscribe', uniqueId:username }));
-  };
-  ws.onmessage = ev => { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
-  ws.onerror = () => { setStatus('❌ Сервер недоступен', 'err'); connectBtn.disabled = false; };
-  ws.onclose = () => { if (running) addFeed('⚠ Соединение закрыто', 'bad'); };
-}
-
-// ============ ЛОГИКА ПОДАРКОВ ============
 function handleEvent(d) {
-  if (d.type === 'connected') { setStatus('✅ Подключено к @'+d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
+  if (d.type === 'connected') { setStatus('✅ Подключено к @' + d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
   if (d.type === 'status') { setStatus(d.text); return; }
-  if (d.type === 'error') { setStatus('❌ '+d.message, 'err'); elStatus.textContent = 'Ошибка: '+d.message; connectBtn.disabled = false; return; }
-  const user = d.user || 'зритель';
+  if (d.type === 'error') { setStatus('❌ ' + d.message, 'err'); elStatus.textContent = 'Ошибка: ' + d.message; connectBtn.disabled = false; return; }
+  var user = d.user || 'зритель';
 
-  // Лайки: 100 лайков = +100 м
   if (d.type === 'like') {
-    const cnt = d.count || 1;
+    var cnt = d.count || 1;
     likeBuffer += cnt;
-    if (likeBuffer >= 100) {
-      likeBuffer -= 100;
-      doJump(100, `100 лайков (${user})`, 'like');
-    } else {
-      addFeed(`+${cnt} лайк(ов) от ${user}`, 'like');
-    }
+    if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (' + user + ')', 'like'); }
+    else { addFeed('+' + cnt + ' лайк(ов) от ' + user, 'like'); }
     return;
   }
+  if (d.type === 'follow') { doJump(-100, 'Подписка от ' + user, 'bad'); return; }
+  if (d.type === 'comment') { doJump(5, 'Коммент: ' + (d.comment||'').slice(0,18), 'comment'); return; }
+  if (d.type === 'share') { doJump(50, 'Репост от ' + user, 'sub'); return; }
 
-  /text, type='') {
-    const div = document.createElement('div');
-    div.className = 'feed-item ' + type;
-    div.textContent = text;
-    elFeed.prepend(div);
-    while (elFeed.children.length > 5) elFeed.lastChild.remove();
-    setTimeout(() => { div.style.opacity='0'; div.style.transition='.5s'; }, 3500);
-    setTimeout(() => div.remove(), 4100);
-  }
-  function showBanner(text, kind) {
-    boostBanner.textContent = text;
-    boostBanner.className = 'show ' + kind;
-    clearTimeout(showBanner._t);
-    showBanner._t = setTimeout(() => { boostBanner.className = ''; }, 1100);
-  }
-  function updateHUD() {
-    elMeters.textContent = `${meters>=0?'+':''}${Math.floor(meters).toLocaleString('ru')} м`;
-    elMeters.classList.toggle('negative', meters < 0);
-    elBar.style.width = Math.min(100,(meters/GOAL)*100)+'%';
-    elBarText.textContent = `${Math.floor(meters).toLocaleString('ru')} / ${GOAL.toLocaleString('ru')} м`;
-  }
-
-  // ================= 3D СЦЕНА =================
-  const canvas = document.getElementById('game');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'default' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = false;
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87ceeb);
-  scene.fog = new THREE.Fog(0x87ceeb, 80, 240);
-
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
-
-  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-  const sunLight = new THREE.DirectionalLight(0xfff4d6, 0.7);
-  sunLight.position.set(20, 60, 30);
-  scene.add(sunLight);
-
-  // Текстура травы
-  function makePixelTex(base, spots) {
-    const c = document.createElement('canvas');
-    c.width = 64; c.height = 64;
-    const g = c.getContext('2d');
-    g.fillStyle = base; g.fillRect(0, 0, 64, 64);
-    for (let i = 0; i < 180; i++) {
-      g.fillStyle = spots[Math.floor(Math.random()*spots.length)];
-      g.fillRect(Math.floor(Math.random()*64), Math.floor(Math.random()*64), 3, 3);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    return t;
-  }
-  const grassTopTex = makePixelTex('#6bbf3a', ['#5aa82f','#7fd04a','#63b534']);
-  grassTopTex.repeat.set(60, 300);
-
-  // Земля
-  const groundGeo = new THREE.PlaneGeometry(100, 500);
-  const groundMat = new THREE.MeshLambertMaterial({ map: grassTopTex });
-  const ground = new THREE.Mesh(groundGeo, groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.set(0, -0.5, -150);
-  scene.add(ground);
-
-  // Террасы
-  const dirtMat = new THREE.MeshLambertMaterial({ color: 0x8b5a2b });
-  const grassSideMat = new THREE.MeshLambertMaterial({ color: 0x5ea83a });
-  (function makeTerraces() {
-    const g = new THREE.Group();
-    for (let side = -1; side <= 1; side += 2) {
-      for (let i = 0; i < 4; i++) {
-        const h = (i + 1) * 2;
-        const box = new THREE.Mesh(
-          new THREE.BoxGeometry(4, h, 500),
-          i === 3 ? dirtMat : grassSideMat
-        );
-        box.position.set(side * (10 + i * 4), h/2 - 0.5, -150);
-        g.add(box);
-      }
-    }
-    scene.add(g);
-  })();
-
-  // Горы
-  const mountainGroup = new THREE.Group();
-  mountainGroup.position.z = -280;
-  scene.add(mountainGroup);
-  const stoneMat = new THREE.MeshLambertMaterial({ color: 0x7a7a7a });
-  const snowMat  = new THREE.MeshLambertMaterial({ color: 0xffffff });
-  function makeMountain(x, h, w) {
-    const g = new THREE.Group();
-    for (let i = 0; i < 6; i++) {
-      const t = i / 6;
-      const ww = w * (1 - t*0.75);
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(ww, h*0.25, ww),
-        i >= 4 ? snowMat : stoneMat
-      );
-      mesh.position.y = i * h * 0.22;
-      g.add(mesh);
-    }
-    g.position.x = x;
-    return g;
-  }
-  mountainGroup.add(makeMountain(-55, 50, 26));
-  mountainGroup.add(makeMountain(-30, 75, 30));
-  mountainGroup.add(makeMountain(-5, 88, 34));
-  mountainGroup.add(makeMountain(20, 70, 28));
-  mountainGroup.add(makeMountain(50, 55, 26));
-
-  // Деревья
-  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
-  const leavesMat = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
-  const trunkGeo = new THREE.BoxGeometry(0.8, 4, 0.8);
-  const leavesGeo = new THREE.BoxGeometry(3, 1.6, 3);
-  const leavesGeo2 = new THREE.BoxGeometry(2, 1.4, 2);
-  function addTree(x, z) {
-    const g = new THREE.Group();
-    const t = new THREE.Mesh(trunkGeo, trunkMat); t.position.y = 2; g.add(t);
-    const l1 = new THREE.Mesh(leavesGeo, leavesMat); l1.position.y = 4.2; g.add(l1);
-    const l2 = new THREE.Mesh(leavesGeo2, leavesMat); l2.position.y = 5.4; g.add(l2);
-    g.position.set(x, 0, z);
-    scene.add(g);
-  }
-  for (let i = 0; i < 22; i++) {
-    const side = Math.random() > 0.5 ? 1 : -1;
-    addTree(side * (14 + Math.random() * 20), -Math.random() * 300);
-  }
-
-  // Трава
-  const grassBladeGeo = new THREE.BoxGeometry(0.15, 0.8, 0.15);
-  const grassBladeMat = new THREE.MeshLambertMaterial({ color: 0x6fc43b });
-  for (let i = 0; i < 60; i++) {
-    const x = (Math.random() - 0.5) * 60;
-    const z = -Math.random() * 300;
-    if (Math.abs(x) < 5) continue;
-    const b = new THREE.Mesh(grassBladeGeo, grassBladeMat);
-    b.position.set(x, 0.4, z);
-    scene.add(b);
-  }
-
-  // Облака
-  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  for (let i = 0; i < 8; i++) {
-    const c = new THREE.Mesh(new THREE.BoxGeometry(12 + Math.random()*10, 2, 6 + Math.random()*4), cloudMat);
-    c.position.set((Math.random()-0.5)*100, 32 + Math.random()*10, -Math.random()*300);
-    scene.add(c);
-  }
-
-  // ================= СТИВ =================
-  const steveGroup = new THREE.Group();
-  scene.add(steveGroup);
-
-  const skinMat   = new THREE.MeshLambertMaterial({ color: 0xc68642 });
-  const shirtMat  = new THREE.MeshLambertMaterial({ color: 0x2bb8c4 });
-  const pantsMat  = new THREE.MeshLambertMaterial({ color: 0x3f3fb5 });
-  const hairMat   = new THREE.MeshLambertMaterial({ color: 0x3d2a1a });
-  const shoesMat  = new THREE.MeshLambertMaterial({ color: 0x333333 });
-  const eyeWhite  = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const eyeBlack  = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
-
-  const head = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), skinMat);
-  head.position.y = 4.05; steveGroup.add(head);
-
-  const hairTop = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.45, 1.6), hairMat);
-  hairTop.position.y = 4.85; steveGroup.add(hairTop);
-  const hairBack = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.15, 0.3), hairMat);
-  hairBack.position.set(0, 4.4, 0.72); steveGroup.add(hairBack);
-
-  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.05), eyeWhite);
-  eyeL.position.set(-0.32, 4.12, -0.76); steveGroup.add(eyeL);
-  const eyeR = eyeL.clone(); eyeR.position.x = 0.32; steveGroup.add(eyeR);
-  const pupL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.06), eyeBlack);
-  pupL.position.set(-0.27, 4.08, -0.79); steveGroup.add(pupL);
-  const pupR = pupL.clone(); pupR.position.x = 0.37; steveGroup.add(pupR);
-
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.0, 0.85), shirtMat);
-  torso.position.y = 2.35; steveGroup.add(torso);
-
-  function makeArm(side) {
-    const g = new THREE.Group();
-    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.9, 0.65), shirtMat);
-    sleeve.position.y = -0.45; g.add(sleeve);
-    const skin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 0.6), skinMat);
-    skin.position.y = -1.5; g.add(skin);
-    g.position.set(side * 1.22, 3.0, 0);
-    return g;
-  }
-  const armL = makeArm(-1), armR = makeArm(1);
-  steveGroup.add(armL, armR);
-
-  function makeLeg(side) {
-    const g = new THREE.Group();
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.6, 0.78), pantsMat);
-    leg.position.y = -0.8; g.add(leg);
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.32, 1.05), shoesMat);
-    shoe.position.set(0, -1.7, -0.1); g.add(shoe);
-    g.position.set(side * 0.45, 1.35, 0);
-    return g;
-  }
-  const legL = makeLeg(-1), legR = makeLeg(1);
-  steveGroup.add(legL, legR);
-
-  // Камера сзади
-  const CAM_OFFSET = new THREE.Vector3(0, 5.0, 10);
-  const CAM_LOOK   = new THREE.Vector3(0, 2.5, -6);
-
-  // ================= ЧАСТИЦЫ =================
-  const particleGeo = new THREE.BoxGeometry(0.35, 0.35, 0.35);
-  const particles = [];
-  function spawnParticles(color, count=14) {
-    for (let i = 0; i < count; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color, transparent: true });
-      const p = new THREE.Mesh(particleGeo, mat);
-      p.position.set(
-        steveGroup.position.x + (Math.random()-0.5)*2,
-        steveGroup.position.y + 2 + Math.random()*2.5,
-        steveGroup.position.z + (Math.random()-0.5)*2
-      );
-      p.userData.vx = (Math.random()-0.5)*6;
-      p.userData.vy = 3 + Math.random()*6;
-      p.userData.vz = (Math.random()-0.5)*6;
-      p.userData.life = 40;
-      scene.add(p);
-      particles.push(p);
-    }
-  }
-
-  // ================= ЦИКЛ =================
-  let currentSpeed = 8;
-  let targetSpeed = 8;
-  let lastTime = performance.now();
-  let bobPhase = 0;
-
-  function animate(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-
-    if (running) {
-      targetSpeed = 8 + (meters / GOAL) * 20;
-      currentSpeed += (targetSpeed - currentSpeed) * 0.02;
-
-      const dz = currentSpeed * dt;
-      steveGroup.position.z -= dz;
-
-      ground.position.z += dz;
-      if (ground.position.z > 150) ground.position.z -= 250;
-
-      meters += dz * 0.4;
-      if (meters >= GOAL) { meters = GOAL; running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 100 000 М!', 'plus'); }
-      updateHUD();
-
-      bobPhase += dt * currentSpeed * 1.6;
-      const swing = Math.sin(bobPhase) * 0.85;
-      legL.rotation.x = swing;
-     );
-  segments.push(seg);
-}
-
-// Деревья и декор
-const decorGroup = new THREE.Group();
-scene.add(decorGroup);
-
-const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
-const leavesMat = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
-
-function makeTree(x, z) {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4, 0.8), trunkMat);
-  trunk.position.y = 2;
-  trunk.castShadow = true;
-  g.add(trunk);
-  const leaves1 = new THREE.Mesh(new THREE.BoxGeometry(3, 1.6, 3), leavesMat);
-  leaves1.position.y = 4.2;
-  leaves1.castShadow = true;
-  g.add(leaves1);
-  const leaves2 = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 2), leavesMat);
-  leaves2.position.y = 5.4;
-  leaves2.castShadow = true;
-  g.add(leaves2);
-  g.position.set(x, 0, z);
-  return g;
-}
-
-function makeBush(x, z) {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), leavesMat);
-  b.position.set(x, 0.4, z);
-  b.castShadow = true;
-  return b;
-}
-
-// Расставляем деревья по обе стороны от дорожки
-for (let i = 0; i < 30; i++) {
-  const side = Math.random() > 0.5 ? 1 : -1;
-  const x = side * (6 + Math.random() * 22);
-  const z = -Math.random() * GROUND_LENGTH;
-  decorGroup.add(makeTree(x, z));
-}
-for (let i = 0; i < 25; i++) {
-  const side = Math.random() > 0.5 ? 1 : -1;
-  const x = side * (4 + Math.random() * 30);
-  const z = -Math.random() * GROUND_LENGTH;
-  decorGroup.add(makeBush(x, z));
-}
-
-// Солнце-диск
-const sunSphere = new THREE.Mesh(
-  new THREE.SphereGeometry(6, 16, 16),
-  new THREE.MeshBasicMaterial({ color: 0xfff6b0 })
-);
-sunSphere.position.set(40, 55, -80);
-scene.add(sunSphere);
-
-// Облака (плоские белые боксы)
-const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
-const clouds = [];
-for (let i = 0; i < 14; i++) {
-  const c = new THREE.Mesh(new THREE.BoxGeometry(6 + Math.random()*8, 1.2, 3 + Math.random()*4), cloudMat);
-  c.position.set((Math.random()-0.5)*80, 18 + Math.random()*12, -Math.random()*GROUND_LENGTH);
-  scene.add(c);
-  clouds.push(c);
-}
-
-// ============ СТИВ (3D) ============
-const steveGroup = new THREE.Group();
-scene.add(steveGroup);
-
-const skinMat   = new THREE.MeshLambertMaterial({ color: 0xc68642 });
-const shirtMat  = new THREE.MeshLambertMaterial({ color: 0x00a8a8 });
-const pantsMat  = new THREE.MeshLambertMaterial({ color: 0x2b4a8a });
-const hairMat   = new THREE.MeshLambertMaterial({ color: 0x3d2a1a });
-const shoesMat  = new THREE.MeshLambertMaterial({ color: 0x3d2a1a });
-const eyeWhite  = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const eyeBlack  = new THREE.MeshBasicMaterial({ color: 0x000000 });
-
-// Голова
-const head = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), skinMat);
-head.position.y = 4.0;
-head.castShadow = true;
-steveGroup.add(head);
-
-// Волосы
-const hair = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.5, 1.7), hairMat);
-hair.position.y = 4.9;
-steveGroup.add(hair);
-
-// Глаза
-const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.05), eyeWhite);
-eyeL.position.set(-0.35, 4.05, 0.82);
-steveGroup.add(eyeL);
-const eyeR = eyeL.clone();
-eyeR.position.x = 0.35;
-steveGroup.add(eyeR);
-const pupL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.06), eyeBlack);
-pupL.position.set(-0.3, 4.02, 0.85);
-steveGroup.add(pupL);
-const pupR = pupL.clone();
-pupR.position.x = 0.4;
-steveGroup.add(pupR);
-
-// Тело
-const torso = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 0.9), shirtMat);
-torso.position.y = 2.3;
-torso.castShadow = true;
-steveGroup.add(torso);
-
-// Руки
-function makeArm(side) {
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.0, 0.7), shirtMat);
-  arm.position.set(side * 1.3, 2.3, 0);
-  arm.castShadow = true;
-  return arm;
-}
-const armL = makeArm(-1);
-const armR = makeArm(1);
-steveGroup.add(armL, armR);
-
-// Ноги
-function makeLeg(side) {
-  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.6, 0.8), pantsMat);
-  leg.position.set(side * 0.45, 0.8, 0);
-  leg.castShadow = true;
-  return leg;
-}
-const legL = makeLeg(-1);
-const legR = makeLeg(1);
-steveGroup.add(legL, legR);
-
-// Ботинки
-function makeShoe(side) {
-  const s = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.35, 1.0), shoesMat);
-  s.position.set(side * 0.45, 0.17, 0.05);
-  s.castShadow = true;
-  return s;
-}
-const shoeL = makeShoe(-1);
-const shoeR = makeShoe(1);
-steveGroup.add(shoeL, shoeR);
-
-// Начальная позиция
-steveGroup.position.set(0, 0, 0);
-
-// ============ ЧАСТИЦЫ ============
-const particleGeo = new THREE.BoxGeometry(0.3, 0.3, 0.3);
-const particles = [];
-function spawnParticles(color) {
-  for (let i = 0; i < 12; i++) {
-    const mat = new THREE.MeshBasicMaterial({ color });
-    const p = new THREE.Mesh(particleGeo, mat);
-    p.position.set(
-      steveGroup.position.x + (Math.random()-0.5)*1.5,
-      steveGroup.position.y + 2 + Math.random()*2,
-      steveGroup.position.z + (Math.random()-0.5)*1.5
-    );
-    p.userData.vx = (Math.random()-0.5)*4;
-    p.userData.vy = 2 + Math.random()*4;
-    p.userData.vz = (Math.random()-0.5)*4;
-    p.userData.life = 40;
-    scene.add(p);
-    particles.push(p);
+  if (d.type === 'gift') {
+    var rawName = d.giftName || '';
+    var name = rawName.toLowerCase();
+    var dCount = (d.diamondCount || 1) * (d.repeatCount || 1);
+    if (name.indexOf('galaxy') >= 0 || name.indexOf('галактик') >= 0 || dCount >= 1000) resetProgress('Галактика от ' + user);
+    else if (name.indexOf('сердце из рук') >= 0 || name.indexOf('heart') >= 0 || name.indexOf('hands') >= 0) doJump(2500, 'Сердце из рук от ' + user, 'gift');
+    else if (name.indexOf('пончик') >= 0 || name.indexOf('donut') >= 0 || name.indexOf('çörek') >= 0) doJump(1500, 'Пончик от ' + user, 'gift');
+    else if (name.indexOf('роза') >= 0 || name.indexOf('rose') >= 0 || name.indexOf('gül') >= 0) doJump(500, 'Роза от ' + user, 'gift');
+    else if (name.indexOf('шляпа') >= 0 || name.indexOf('hat') >= 0 || name.indexOf('mustache') >= 0 || name.indexOf('усы') >= 0) doJump(-1500, 'Диско-шляпа от ' + user, 'bad');
+    else if (name === 'gg' || name.indexOf('gg') >= 0) doJump(-500, 'Подарок GG от ' + user, 'bad');
+    else if (name.indexOf('мишк') >= 0 || name.indexOf('медвед') >= 0 || name.indexOf('bear') >= 0 || name.indexOf('panda') >= 0 || name.indexOf('панда') >= 0) doJump(-2500, 'Мишка/Панда от ' + user, 'bad');
+    else { var m = Math.max(50, Math.min(500, dCount * 5)); doJump(m, (rawName || 'Подарок') + ' от ' + user, 'gift'); }
   }
 }
 
-// ============ УПРАВЛЕНИЕ СКОРОСТЬЮ ============
-let currentSpeed = 6; // блоков в секунду
-let targetSpeed = 6;
+reconnectBtn.addEventListener('click', function() { reconnectBtn.style.display='none'; connectBtn.disabled=false; connectBtn.click(); });
+inputUser.addEventListener('keydown', function(e) { if (e.key === 'Enter') connectBtn.click(); });
 
-// ============ ИГРОВОЙ ЦИКЛ ============
-let lastTime = performance.now();
-let bobPhase = 0;
-
-function animate(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-
-  if (running) {
-    targetSpeed = 6 + (meters / GOAL) * 18;
-    currentSpeed += (targetSpeed - currentSpeed) * 0.02;
-
-    // Движение мира назад (эффект бега Стива)
-    const dz = currentSpeed * dt;
-    groundGroup.children.forEach(seg => {
-      seg.position.z += dz;
-      if (seg.position.z > GROUND_LENGTH / 2) seg.position.z -= GROUND_LENGTH;
-    });
-    decorGroup.children.forEach(obj => {
-      obj.position.z += dz;
-      if (obj.position.z > 20) obj.position.z -= GROUND_LENGTH + 20;
-    });
-    clouds.forEach(c => {
-      c.position.z += dz * 0.3;
-      if (c.position.z > 40) c.position.z -= GROUND_LENGTH;
-    });
-
-    // Метры растут автоматически (медленно)
-    meters += dz * 0.6;
-    if (meters >= GOAL) { meters = GOAL; running = false; addFeed('🏆 ПОБЕДА! 100 000 м', 'sub'); }
-    updateHUD();
-
-    // Анимация бега
-    bobPhase += dt * currentSpeed * 1.6;
-    const swing = Math.sin(bobPhase) * 0.9;
-    legL.rotation.x = swing;
-    legR.rotation.x = -swing;
-    armL.rotation.x = -swing * 0.8;
-    armR.rotation.x = swing * 0.8;
-    steveGroup.position.y = Math.abs(Math.sin(bobPhase)) * 0.15;
-  }
-
-  // Камера от третьего лица (сзади и чуть сверху)
-  const camTarget = new THREE.Vector3(steveGroup.position.x, steveGroup.position.y + 3.2, steveGroup.position.z);
-  const camPos = new THREE.Vector3(
-    steveGroup.position.x + 1.5,
-    steveGroup.position.y + 6.5,
-    steveGroup.position.z + 10
-  );
-  camera.position.lerp(camPos, 0.08);
-  camera.lookAt(camTarget);
-
-  // Частицы
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.position.x += p.userData.vx * dt;
-    p.position.y += p.userData.vy * dt;
-    p.position.z += p.userData.vz * dt;
-    p.userData.vy -= 12 * dt;
-    p.userData.life--;
-    p.material.opacity = p.userData.life / 40;
-    p.material.transparent = true;
-    if (p.userData.life <= 0) {
-      scene.remove(p);
-      particles.splice(i, 1);
-    }
-  }
-
-  renderer.render(scene, camera);
-  requestAnimationFrame(animate);
-}
-requestAnimationFrame(animate);
-
-// ============ АДАПТАЦИЯ ============
-function onResize() {
-  const w = window.innerWidth, h = window.innerHeight;
-  renderer.setSize(w, h);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-}
-window.addEventListener('resize', onResize);
-
-// ============ МЕТРЫ И ЭФФЕКТЫ ============
-function addMeters(amount, reason, type) {
-  meters += amount;
-  if (meters < 0) meters = 0;
-  if (amount !== 0) addFeed(`${amount>=0?'+':''}${amount} м — ${reason}`, type);
-  spawnParticles(amount >= 0 ? 0x00ff88 : 0xff3333);
-  updateHUD();
-  if (meters >= GOAL && running) {
-    meters = GOAL;
-    running = false;
-    addFeed('🏆 ПОБЕДА!', 'sub');
-  }
-}
-
-// ============ ПОДКЛЮЧЕНИЕ ============
-function connectTikTok() {
-  const username = inputUser.value.trim().replace('@','');
-  if (!username) { elStatus.textContent = 'Введи username'; return; }
-  connectBtn.disabled = true;
-  setStatus('Подключение к серверу...');
-  if (ws) { try { ws.close(); } catch(e){} }
-  ws = new WebSocket(WS_URL);
-  ws.onopen = () => {
-    setStatus('Подключаемся к @'+username+'...');
-    ws.send(JSON.stringify({ type:'subscribe', uniqueId:username }));
-  };
-  ws.onmessage = ev => { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
-  ws.onerror = () => { setStatus('❌ Сервер недоступен', 'err'); connectBtn.disabled = false; };
-  ws.onclose = () => { if (running) addFeed('⚠ Соединение закрыто', 'bad'); };
-}
-
-function handleEvent(d) {
-  if (d.type === 'connected') { setStatus('✅ Подключено к @'+d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
-  if (d.type === 'status') { setStatus(d.text); return; }
-  if (d.type === 'error') { setStatus('❌ '+d.message, 'err'); elStatus.textContent = 'Ошибка: '+d.message; connectBtn.disabled = false; return; }
-  const user = d.user || 'зритель';
-
-  if (d.type === 'like') {
-    const cnt = d.count || 1;
-    likeBuffer += cnt;
-    addMeters(cnt, `Лайк от ${user}`, 'like');
-    if (likeBuffer >= 100) {
-      likeBuffer -= 100;
-      addFeed('❤️ 100 лайков = +100 м бонус!', 'like');
-    }
-  }
-  else if (d.type === 'gift') {
-    const m = Math.max(50, Math.min(500, (d.diamondCount||1)*10*(d.repeatCount||1)));
-    addMeters(m, `Подарок ${d.giftName||'🎁'} от ${user}`, 'gift');
-  }
-  else if (d.type === 'follow') {
-    addMeters(100, `Подписка от ${user}`, 'sub');
-  }
-  else if (d.type === 'share') {
-    addMeters(50, `Репост от ${user}`, 'sub');
-  }
-  else if (d.type === 'comment') {
-    addMeters(5, `Коммент: ${(d.comment||'').slice(0,20)}`, 'comment');
-  }
-}
-
-function startDemo() {
-  startGame();
-  addFeed('p.life<=0) particles.splice(i,1);
-  }
-  ctx.globalAlpha=1;
-}
-function loop() {
-  ctx.clearRect(0,0,scene.w,scene.h);
-  drawBackground();
-  if (running) {
-    steve.targetSpeed = 2.2 + (meters/GOAL)*6;
-    steve.speed += (steve.targetSpeed-steve.speed)*0.02;
-    steve.bob += steve.speed*0.15;
-    meters += steve.speed*0.05;
-    updateHUD();
-    if (meters>=GOAL) { meters=GOAL; running=false; addFeed('🏆 ПОБЕДА!','sub'); }
-  }
-  drawSteve(); drawParticles();
-  requestAnimationFrame(loop);
-}
-
-function connectTikTok() {
-  const username = inputUser.value.trim().replace('@','');
-  if (!username) { elStatus.textContent='Введи username'; return; }
-  connectBtn.disabled = true;
-  setStatus('Подключение к серверу...');
-  if (ws) { try { ws.close(); } catch(e){} }
-  ws = new WebSocket(WS_URL);
-  ws.onopen = () => {
-    setStatus('Подключаемся к @'+username+'...');
-    ws.send(JSON.stringify({type:'subscribe', uniqueId:username}));
-  };
-  ws.onmessage = ev => { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
-  ws.onerror = () => { setStatus('❌ Сервер недоступен', 'err'); connectBtn.disabled=false; };
-  ws.onclose = () => { if (running) addFeed('⚠ Соединение закрыто','bad'); };
-}
-function handleEvent(d) {
-  if (d.type==='connected') { setStatus('✅ Подключено к @'+d.username,'ok'); startGame(); reconnectBtn.style.display='block'; return; }
-  if (d.type==='status') { setStatus(d.text); return; }
-  if (d.type==='error') { setStatus('❌ '+d.message,'err'); elStatus.textContent='Ошибка: '+d.message; connectBtn.disabled=false; return; }
-  const user = d.user || 'зритель';
-  if (d.type==='like') addMeters(Math.min(20,(d.count||1)*2), `Лайк от ${user}`, 'like');
-  else if (d.type==='gift') addMeters(Math.min(100,(d.diamondCount||1)*10*(d.repeatCount||1)), `Подарок ${d.giftName||'🎁'} от ${user}`, 'gift');
-  else if (d.type==='follow') addMeters(50, `Подписка от ${user}`, 'sub');
-  else if (d.type==='share') addMeters(30, `Репост от ${user}`, 'sub');
-  else if (d.type==='comment') addMeters(5, `Коммент: ${(d.comment||'').slice(0,20)}`, 'comment');
-}
-function startDemo() {
-  startGame();
-  addFeed('▶ Демо-режим запущен','sub');
-  demoInterval = setInterval(() => {
-    if (!running) return;
-    const r = Math.random();
-    if (r<0.45) addMeters(2,'Лайк (демо)','like');
-    else if (r<0.65) addMeters(20,'Подарок (демо)','gift');
-    else if (r<0.80) addMeters(50,'Подписка (демо)','sub');
-    else if (r<0.92) addMeters(5,'Коммент (демо)','comment');
-    else addMeters(-20,'Спам (демо)','bad');
-  }, 1200);
-}
-function startGame() {
-  running = true; meters = 0; steve.speed = 2.2; steve.bob = 0;
-  updateHUD(); startScreen.style.display = 'none';
-}
-reconnectBtn.addEventListener('click', () => { reconnectBtn.style.display='none'; connectBtn.disabled=false; connectTikTok(); });
-connectBtn.addEventListener('click', connectTikTok);
-demoBtn.addEventListener('click', startDemo);
-inputUser.addEventListener('keydown', e => { if (e.key==='Enter') connectTikTok(); });
-
-resizeCanvas();
 updateHUD();
-loop();
 </script>
 </body>
 </html>
