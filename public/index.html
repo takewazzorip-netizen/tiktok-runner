@@ -495,7 +495,7 @@ function drawSteve(cx, cy, scale) {
   }
   ctx.globalAlpha = 1;
 
-  // Виньетка по краям для стиля
+  // Виньетка
   var vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.4, W/2, H/2, Math.max(W,H)*0.7);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
   vg.addColorStop(1, 'rgba(0,0,0,0.45)');
@@ -503,6 +503,110 @@ function drawSteve(cx, cy, scale) {
   ctx.fillRect(0, 0, W, H);
 }
 
+// ================= ФОНОВАЯ ЛАМПОВАЯ МУЗЫКА (Web Audio API) =================
+var musicCtx = null;
+var musicPlaying = false;
+var musicTimer = null;
+var musicMasterGain = null;
+var chordIndex = 0;
+
+// Аккорды в мягкой тональности (Am - F - C - G) — типичная «ламповая» прогрессия
+var CHORDS = [
+  [220.00, 261.63, 329.63], // Am
+  [174.61, 220.00, 261.63], // F
+  [130.81, 164.81, 196.00], // C
+  [196.00, 246.94, 293.66]  // G
+];
+
+function startLampMusic() {
+  if (musicPlaying) return;
+  try {
+    if (!musicCtx) {
+      musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (musicCtx.state === 'suspended') musicCtx.resume();
+
+    musicMasterGain = musicCtx.createGain();
+    musicMasterGain.gain.value = 0.0;
+    musicMasterGain.connect(musicCtx.destination);
+    // Плавно нарастаем громкость
+    musicMasterGain.gain.linearRampToValueAtTime(0.14, musicCtx.currentTime + 2);
+
+    musicPlaying = true;
+    playChord();
+    musicTimer = setInterval(playChord, 3200);
+  } catch(e) {
+    console.warn('Music error', e);
+  }
+}
+
+function playChord() {
+  if (!musicPlaying || !musicCtx) return;
+
+  var now = musicCtx.currentTime;
+  var chord = CHORDS[chordIndex % CHORDS.length];
+  chordIndex++;
+
+  // Мягкий пэд (синусоиды с атакой/затуханием)
+  chord.forEach(function(freq, i) {
+    var osc = musicCtx.createOscillator();
+    var gain = musicCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.25, now + 0.6);
+    gain.gain.linearRampToValueAtTime(0.2, now + 2.2);
+    gain.gain.linearRampToValueAtTime(0, now + 3.2);
+
+    osc.connect(gain);
+    gain.connect(musicMasterGain);
+    osc.start(now);
+    osc.stop(now + 3.3);
+  });
+
+  // Мелодическая нота сверху (простая пентатоника)
+  var melodyNotes = [523.25, 587.33, 659.25, 783.99, 880.00];
+  var mfreq = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
+  var mOsc = musicCtx.createOscillator();
+  var mGain = musicCtx.createGain();
+  mOsc.type = 'triangle';
+  mOsc.frequency.value = mfreq;
+
+  mGain.gain.setValueAtTime(0, now + 0.4);
+  mGain.gain.linearRampToValueAtTime(0.09, now + 0.8);
+  mGain.gain.linearRampToValueAtTime(0, now + 2.4);
+
+  mOsc.connect(mGain);
+  mGain.connect(musicMasterGain);
+  mOsc.start(now + 0.4);
+  mOsc.stop(now + 2.5);
+
+  // Мягкий бас
+  var bass = musicCtx.createOscillator();
+  var bGain = musicCtx.createGain();
+  bass.type = 'sine';
+  bass.frequency.value = chord[0] / 2;
+
+  bGain.gain.setValueAtTime(0, now);
+  bGain.gain.linearRampToValueAtTime(0.18, now + 0.3);
+  bGain.gain.linearRampToValueAtTime(0, now + 2.8);
+
+  bass.connect(bGain);
+  bGain.connect(musicMasterGain);
+  bass.start(now);
+  bass.stop(now + 2.9);
+}
+
+function stopLampMusic() {
+  musicPlaying = false;
+  if (musicTimer) clearInterval(musicTimer);
+  if (musicMasterGain && musicCtx) {
+    musicMasterGain.gain.linearRampToValueAtTime(0, musicCtx.currentTime + 0.8);
+  }
+}
+
+// ================= ЦИКЛ =================
 var lastT = performance.now();
 function loop(now) {
   var dt = Math.min(0.05, (now - lastT) / 1000);
@@ -540,7 +644,6 @@ function onWin() {
   addFeed('🏆 Победа #' + wins + '! 100 000 м пройдено', 'sub');
   updateHUD();
 
-  // Конфетти
   for (var i = 0; i < 60; i++) {
     spawnParticles(W/2 + (Math.random()-0.5)*W*0.6, H*0.5, '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'), 1);
   }
@@ -548,11 +651,11 @@ function onWin() {
   if (wins >= WINS_NEEDED) {
     setTimeout(function() {
       victoryOverlay.style.display = 'flex';
+      stopLampMusic();
     }, 1400);
     return;
   }
 
-  // Продолжаем следующую попытку
   setTimeout(function() {
     if (wins >= WINS_NEEDED) return;
     meters = 0; worldZ = 0;
@@ -608,6 +711,7 @@ function startGame() {
   startScreen.style.display = 'none';
   victoryOverlay.style.display = 'none';
   setStatus('✅ Игра запущена', 'ok');
+  startLampMusic(); // запускаем музыку при старте
 }
 
 demoBtn.addEventListener('click', function() {
