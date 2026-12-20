@@ -3,164 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Стив Бежит 100 000 м — 3D TikTok Live</title>
+<title>Тест кнопок</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { background:#0d0d0d; font-family:'Courier New',monospace; color:#fff; overflow:hidden; height:100%; width:100%; }
-  #game-wrap { position:relative; width:100vw; height:100vh; background:#000; overflow:hidden; }
-  canvas { display:block; width:100%; height:100%; }
-
-  #hud { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; pointer-events:none; font-size:13px; font-weight:bold; text-shadow:2px 2px 0 #000; z-index:3; }
-  .hud-box { background:rgba(0,0,0,.6); padding:5px 9px; border-radius:6px; border:2px solid #555; }
-  #meters { color:#7fff7f; } #meters.negative { color:#ff5555; }
-
-  #progress-wrap { position:absolute; bottom:12px; left:14px; right:14px; height:22px; background:rgba(0,0,0,.65); border:2px solid #555; border-radius:11px; overflow:hidden; z-index:3; }
-  #progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#00ff88,#00ccff); transition:width .15s; }
-  #progress-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; text-shadow:1px 1px 0 #000; }
-
-  #feed { position:absolute; top:52px; left:50%; transform:translateX(-50%); width:240px; max-height:180px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
-  .feed-item { background:rgba(0,0,0,.8); padding:4px 8px; border-radius:5px; font-size:10px; border-left:3px solid #00ff88; animation:fadeIn .3s; text-align:center; }
-  .feed-item.like { border-color:#ff66cc; } .feed-item.gift { border-color:#ffcc00; }
-  .feed-item.sub { border-color:#00ccff; } .feed-item.bad { border-color:#ff3333; }
-  .feed-item.comment { border-color:#aaa; }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:none;} }
-
-  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:160px; line-height:1.3; }
-  #status-bar.ok { color:#00ff88; border-color:#00aa44; } #status-bar.err { color:#ff5555; border-color:#aa2222; }
-
-  .side-panel { position:absolute; top:80px; width:142px; z-index:4; background:rgba(0,0,0,.78); border:2px solid #444; border-radius:10px; padding:6px 4px; display:flex; flex-direction:column; gap:3px; pointer-events:none; }
-  #help-panel { left:6px; border-color:#1f8a3a; box-shadow:0 0 12px rgba(0,255,136,.2); }
-  #hurt-panel { right:6px; border-color:#8a1f1f; box-shadow:0 0 12px rgba(255,51,51,.2); }
-  .side-panel h3 { font-size:9px; text-align:center; margin-bottom:2px; }
-  #help-panel h3 { color:#00ff88; }
-  #hurt-panel h3 { color:#ff5555; }
-  .panel-row { display:flex; align-items:center; gap:4px; font-size:8px; line-height:1.15; padding:3px 4px; border-radius:5px; background:rgba(255,255,255,.05); }
-  .panel-row .ico { font-size:13px; width:18px; text-align:center; flex-shrink:0; }
-  .panel-row .txt { flex:1; color:#eee; }
-  .panel-row b { color:#00ff88; display:block; font-size:9px; }
-  #hurt-panel .panel-row b { color:#ff5555; }
-  .panel-row .price { color:#ffcc00; font-size:8px; display:block; }
-
-  #start-screen { position:absolute; inset:0; background:rgba(0,0,0,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; z-index:10; text-align:center; padding:14px; }
-  #start-screen h1 { font-size:19px; color:#00ff88; text-shadow:2px 2px 0 #000; }
-  #start-screen p { font-size:11px; color:#aaa; max-width:330px; line-height:1.5; }
-  input { padding:10px 12px; border-radius:6px; border:2px solid #555; background:#222; color:#fff; font-size:14px; width:88%; max-width:300px; font-family:inherit; text-align:center; }
-  button { padding:11px 18px; background:#00cc44; border:none; border-radius:8px; color:#000; font-weight:bold; font-size:14px; cursor:pointer; font-family:inherit; width:88%; max-width:300px; }
-  button:active { transform:scale(.97); } button:disabled { background:#555; color:#999; }
-  #status { font-size:11px; color:#ffcc00; min-height:26px; max-width:320px; }
-  #reconnect-btn { position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,.75); color:#fff; border:2px solid #555; border-radius:6px; padding:5px 10px; font-size:11px; font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none; }
-
-  #boost-banner {
-    position:absolute; top:36%; left:50%; transform:translate(-50%, -50%) scale(0.8);
-    font-size:21px; font-weight:bold; text-shadow:2px 2px 0 #000;
-    padding:8px 18px; border-radius:10px; z-index:6;
-    opacity:0; pointer-events:none; transition: opacity .25s, transform .25s;
-    white-space:nowrap;
-  }
-  #boost-banner.show { opacity:1; transform:translate(-50%, -50%) scale(1); }
-  #boost-banner.plus { color:#00ff88; background:rgba(0,60,30,.85); border:2px solid #00ff88; }
-  #boost-banner.minus { color:#ff5555; background:rgba(60,0,0,.85); border:2px solid #ff5555; }
-  #boost-banner.reset { color:#ffcc00; background:rgba(60,50,0,.85); border:2px solid #ffcc00; }
-
-  #js-error { position:absolute; top:0; left:0; right:0; background:#c00; color:#fff; font-size:12px; padding:8px; z-index:999; display:none; word-break:break-word; }
+  body { margin:0; background:#111; color:#fff; font-family:monospace; text-align:center; padding-top:40px; }
+  h1 { color:#00ff88; font-size:20px; }
+  button { padding:12px 24px; font-size:16px; margin:8px; border:none; border-radius:8px; font-weight:bold; }
+  #startBtn { background:#00cc44; color:#000; }
+  #meters { font-size:26px; color:#00ff88; margin:20px 0; }
+  #status { color:#ffcc00; font-size:13px; margin-top:20px; }
 </style>
 </head>
 <body>
-<div id="js-error"></div>
-<div id="game-wrap">
-  <canvas id="game"></canvas>
-
-  <div id="hud">
-    <div class="hud-box" id="meters">+0 м</div>
-    <div class="hud-box" id="goal">Цель: 100 000 м</div>
-  </div>
-
-  <div class="side-panel" id="help-panel">
-    <h3>⚡ ПОМОЩЬ</h3>
-    <div class="panel-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b><span class="price">+100 м</span></span></div>
-    <div class="panel-row gift"><span class="ico">🌹</span><span class="txt"><b>Роза / Белая роза</b><span class="price">+500 м</span></span></div>
-    <div class="panel-row gift"><span class="ico">🍩</span><span class="txt"><b>Пончик (30💎)</b><span class="price">+1500 м</span></span></div>
-    <div class="panel-row gift"><span class="ico">🫶</span><span class="txt"><b>Сердце из рук (100💎)</b><span class="price">+2500 м</span></span></div>
-  </div>
-
-  <div class="side-panel" id="hurt-panel">
-    <h3>☠️ ПОМЕШАТЬ</h3>
-    <div class="panel-row bad"><span class="ico">⭐</span><span class="txt"><b>Подписка</b><span class="price">−100 м</span></span></div>
-    <div class="panel-row bad"><span class="ico">🇬🇬</span><span class="txt"><b>Подарок GG (1💎)</b><span class="price">−500 м</span></span></div>
-    <div class="panel-row bad"><span class="ico">🎩</span><span class="txt"><b>Диско-шляпа (299💎)</b><span class="price">−1500 м</span></span></div>
-    <div class="panel-row bad"><span class="ico">🐻</span><span class="txt"><b>Мишка / Панда</b><span class="price">−2500 м</span></span></div>
-    <div class="panel-row bad"><span class="ico">🌌</span><span class="txt"><b>Галактика (1000💎)</b><span class="price">СБРОС!</span></span></div>
-  </div>
-
-  <div id="status-bar">Ожидание...</div>
-  <div id="feed"></div>
-  <div id="boost-banner"></div>
-
-  <div id="progress-wrap">
-    <div id="progress-bar"></div>
-    <div id="progress-text">0 / 100 000 м</div>
-  </div>
-
-  <button id="reconnect-btn">⟳ Переподключить</button>
-
-  <div id="start-screen">
-    <h1>🟩 Стив Бежит<br>100 000 метров 3D</h1>
-    <p>Введи TikTok username стримера (без @).<br>Сервер сам слушает эфир.</p>
-    <input id="username" placeholder="TikTok username (без @)" value="mextareezz" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-    <button id="connect-btn">Подключить TikTok</button>
-    <button id="demo-btn" style="background:#ffcc00;">Демо-режим</button>
-    <div id="status"></div>
-  </div>
-</div>
+  <h1>Тест игры</h1>
+  <div id="meters">+0 м</div>
+  <button id="startBtn">Запустить демо</button>
+  <div id="status">Ждём нажатия...</div>
 
 <script>
-window.onerror = function(msg, url, line) {
-  var e = document.getElementById('js-error');
-  e.style.display = 'block';
-  e.textContent = 'ОШИБКА JS: ' + msg + ' (строка ' + line + ')';
-};
-
-var GOAL = 100000;
-var WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-
-var likeBuffer = 0;
-var meters = 0, running = false, ws = null, demoInterval = null;
-
+var meters = 0;
+var running = false;
+var interval = null;
 var elMeters = document.getElementById('meters');
-var elBar = document.getElementById('progress-bar');
-var elBarText = document.getElementById('progress-text');
-var elFeed = document.getElementById('feed');
 var elStatus = document.getElementById('status');
-var elStatusBar = document.getElementById('status-bar');
-var startScreen = document.getElementById('start-screen');
-var connectBtn = document.getElementById('connect-btn');
-var demoBtn = document.getElementById('demo-btn');
-var inputUser = document.getElementById('username');
-var reconnectBtn = document.getElementById('reconnect-btn');
-var boostBanner = document.getElementById('boost-banner');
 
-function setStatus(t, c) {
-  elStatusBar.textContent = t;
-  elStatusBar.className = c || '';
-}
-function addFeed(text, type) {
-  var div = document.createElement('div');
-  div.className = 'feed-item ' + (type || '');
-  div.textContent = text;
-  elFeed.insertBefore(div, elFeed.firstChild);
-  while (elFeed.children.length > 4) elFeed.removeChild(elFeed.lastChild);
-  setTimeout(function() { div.style.opacity = '0'; div.style.transition = '.5s'; }, 3200);
-  setTimeout(function() { if (div.parentNode) div.parentNode.removeChild(div); }, 3800);
-}
-function showBanner(text, kind) {
-  boostBanner.textContent = text;
-  boostBanner.className = 'show ' + kind;
-  clearTimeout(showBanner._t);
-  showBanner._t = setTimeout(function() { boostBanner.className = ''; }, 1100);
-}
-function updateHUD() {
-  elMeters.textContent = (meters >= 0 ? '+' : '') + Math.floor(meters).toLocaleString('ru') + ' м';
-  elMeters.classList.toggle('negative', meters < 0);
+document.getElementById('startBtn').onclick = function() {
+  elStatus.textContent = 'Запущено!';
+  running = true;
+  if (interval) clearInterval(interval);
+  interval = setInterval(function() {
+    meters += 100;
+    elMeters.textContent = '+' + meters + ' м';
+  }, 500);
+};
+</script>
+</body>
+</html>', meters < 0);
   elBar.style.width = Math.min(100, (meters / GOAL) * 100) + '%';
   elBarText.textContent = Math.floor(meters).toLocaleString('ru') + ' / ' + GOAL.toLocaleString('ru') + ' м';
 }
