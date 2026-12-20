@@ -94,7 +94,7 @@
   .panel-row .price { color:#ffcc00; font-size:8px; display:block; }
 
   #top-likers {
-    position:absolute; bottom:52px; left:6px; width:165px; z-index:4;
+    position:absolute; top:130px; right:6px; width:150px; z-index:4;
     background:linear-gradient(180deg, rgba(25,10,25,.92), rgba(10,5,15,.92));
     border:2px solid #a55bff; border-radius:12px; padding:7px 6px;
     pointer-events:none; box-shadow:0 0 14px rgba(165,91,255,.35);
@@ -205,16 +205,16 @@
     <div class="panel-row bad"><span class="ico">🌌</span><span class="txt"><b>Галактика</b><span class="price">СБРОС</span></span></div>
   </div>
 
-  <div id="status-bar">Ожидание...</div>
-  <div id="feed"></div>
-  <div id="boost-banner"></div>
-
   <div id="top-likers">
     <h3>🔥 ТОП ПО ЛАЙКАМ</h3>
     <div id="top-likers-list">
       <div class="liker-row"><span class="liker-place">—</span><span class="liker-name">пусто</span><span class="liker-count">0</span></div>
     </div>
   </div>
+
+  <div id="status-bar">Ожидание...</div>
+  <div id="feed"></div>
+  <div id="boost-banner"></div>
 
   <button id="reconnect-btn">⟳ Переподключить</button>
 
@@ -294,7 +294,6 @@ function updateHUD() {
   elTopText.textContent = Math.floor(meters).toLocaleString('ru') + ' / ' + GOAL.toLocaleString('ru') + ' м (' + pct.toFixed(1) + '%)';
 }
 
-// ================= ТОП ПО ЛАЙКАМ =================
 function addLikeToLeader(user, count) {
   if (!user || user === 'зритель') return;
   if (!likeLeaders[user]) likeLeaders[user] = 0;
@@ -322,7 +321,6 @@ function renderTopLikers() {
   elTopList.innerHTML = html;
 }
 
-// ================= ЗВУК =================
 var audioCtx = null;
 function beep(freq, dur) {
   try {
@@ -338,7 +336,6 @@ function beep(freq, dur) {
   } catch(e) {}
 }
 
-// ================= ФОНОВАЯ ЛАМПОВАЯ МУЗЫКА =================
 var musicCtx = null, musicPlaying = false, musicTimer = null, musicMasterGain = null, chordIndex = 0;
 var CHORDS = [
   [220.00, 261.63, 329.63],
@@ -401,7 +398,6 @@ function stopLampMusic() {
   if (musicMasterGain && musicCtx) musicMasterGain.gain.linearRampToValueAtTime(0, musicCtx.currentTime + 0.8);
 }
 
-// ================= CANVAS 3D =================
 var canvas = document.getElementById('game');
 var ctx = canvas.getContext('2d');
 var W = 0, H = 0, DPR = 1;
@@ -421,6 +417,9 @@ function project(x, y, z) {
   if (depth <= 0.1) return null;
   var scale = CAM.fov / depth;
   return { x: CAM.cx + x * scale, y: CAM.horizon + (CAM.camHeight - y) * scale, s: scale };
+}
+function groundYAt(depth) {
+  return CAM.horizon + (CAM.camHeight * CAM.fov) / depth;
 }
 
 var worldZ = 0, steveBob = 0, steveYOffset = 0;
@@ -517,21 +516,18 @@ function drawSteve(cx, cy, scale) {
  function render(dt) {
   CAM.cx = W / 2; CAM.horizon = H * 0.42; CAM.fov = W * 0.75;
 
-  // Небо
   var sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 60);
   sky.addColorStop(0, '#3e8fe0');
   sky.addColorStop(0.6, '#8cc9ff');
   sky.addColorStop(1, '#d7efff');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, CAM.horizon + 60);
 
-  // Туман у горизонта
   var fogGrad = ctx.createLinearGradient(0, CAM.horizon - 40, 0, CAM.horizon + 60);
   fogGrad.addColorStop(0, 'rgba(255,255,255,0)');
   fogGrad.addColorStop(0.5, 'rgba(230,245,255,0.55)');
   fogGrad.addColorStop(1, 'rgba(230,245,255,0)');
   ctx.fillStyle = fogGrad; ctx.fillRect(0, CAM.horizon - 40, W, 100);
 
-  // Облака
   clouds.forEach(function(c){
     var depth = c.z + CAM.camBack;
     if (depth <= 0.5) { c.z += 120; return; }
@@ -545,7 +541,6 @@ function drawSteve(cx, cy, scale) {
     ctx.fillRect(sx - w/2, sy + h/2 - h*0.3, w, h*0.3);
   });
 
-  // Солнце
   var sunX = W * 0.78, sunY = H * 0.13;
   var sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 70);
   sunGrad.addColorStop(0, 'rgba(255,255,220,1)');
@@ -554,7 +549,6 @@ function drawSteve(cx, cy, scale) {
   ctx.fillStyle = sunGrad;
   ctx.beginPath(); ctx.arc(sunX, sunY, 70, 0, Math.PI*2); ctx.fill();
 
-  // Дальние горы (2 слоя)
   function drawMountains(offsetY, color, snow, count, baseW) {
     for (var i = 0; i < count; i++) {
       var cx = W * (0.08 + i * (0.84 / (count - 1)));
@@ -579,16 +573,15 @@ function drawSteve(cx, cy, scale) {
   drawMountains(-10, '#93a9c2', true, 6, W * 0.2);
   drawMountains(0, '#6d8299', true, 5, W * 0.26);
 
-  // Земля
-  var groundGrad = ctx.createLinearGradient(0, CAM.horizon + 30, 0, H);
+  var gy = CAM.horizon + 36;
+  var groundGrad = ctx.createLinearGradient(0, gy, 0, H);
   groundGrad.addColorStop(0, '#86d857');
   groundGrad.addColorStop(0.5, '#5eb53f');
   groundGrad.addColorStop(1, '#357a28');
   ctx.fillStyle = groundGrad;
-  ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
+  ctx.fillRect(0, gy, W, H - gy);
 
-  // Озеро на горизонте
-  var lakeY = CAM.horizon + 36;
+  var lakeY = gy;
   var lakeH = H * 0.04;
   var lakeGrad = ctx.createLinearGradient(0, lakeY, 0, lakeY + lakeH);
   lakeGrad.addColorStop(0, '#86c8ff');
@@ -596,16 +589,14 @@ function drawSteve(cx, cy, scale) {
   ctx.fillStyle = lakeGrad;
   ctx.fillRect(0, lakeY, W, lakeH);
 
-  // Дорожка
   ctx.fillStyle = '#9c6c3b';
   ctx.beginPath();
-  ctx.moveTo(CAM.cx - 40, CAM.horizon + 36);
-  ctx.lineTo(CAM.cx + 40, CAM.horizon + 36);
+  ctx.moveTo(CAM.cx - 40, gy);
+  ctx.lineTo(CAM.cx + 40, gy);
   ctx.lineTo(CAM.cx + W * 0.45, H);
   ctx.lineTo(CAM.cx - W * 0.45, H);
   ctx.closePath(); ctx.fill();
 
-  // Полосы дорожки
   for (var i = 0; i < 16; i++) {
     var z = ((i * 6) - (worldZ % 6));
     var p1 = project(-3, 0, z), p2 = project(3, 0, z);
@@ -619,24 +610,20 @@ function drawSteve(cx, cy, scale) {
     ctx.closePath(); ctx.fill();
   }
 
-  // Трава/цветы вдоль дорожки
   tufts.forEach(function(t){
-    var depth = t.z - worldZ;
     var z = ((t.z - worldZ) % 120 + 120) % 120;
     var dd = z + CAM.camBack;
     if (dd < 1) return;
     var scale = CAM.fov / dd;
     var bx = CAM.cx + t.x * scale;
-    var by = CAM.horizon + CAM.camHeight * scale;
+    var by = groundYAt(dd);
     var h = t.h * scale * 3;
     if (t.color) {
-      // цветок
       ctx.fillStyle = '#2f7d32';
       ctx.fillRect(bx - 1, by - h, 2, h);
       ctx.fillStyle = t.color;
       ctx.fillRect(bx - 4, by - h - 4, 8, 6);
     } else {
-      // кустик травы
       ctx.fillStyle = '#5eb53f';
       ctx.fillRect(bx - 3, by - h * 0.7, 2, h * 0.7);
       ctx.fillRect(bx, by - h, 2, h);
@@ -644,14 +631,13 @@ function drawSteve(cx, cy, scale) {
     }
   });
 
-  // Камни
   rocks.forEach(function(r){
     var z = ((r.z - worldZ) % 120 + 120) % 120;
     var dd = z + CAM.camBack;
     if (dd < 1) return;
     var scale = CAM.fov / dd;
     var bx = CAM.cx + r.x * scale;
-    var by = CAM.horizon + CAM.camHeight * scale;
+    var by = groundYAt(dd);
     var s = r.size * scale * 2.2;
     ctx.fillStyle = '#7a7f88';
     ctx.fillRect(bx - s/2, by - s, s, s);
@@ -659,7 +645,6 @@ function drawSteve(cx, cy, scale) {
     ctx.fillRect(bx - s/2, by - s*0.35, s, s*0.35);
   });
 
-  // Деревья (сортировка по глубине)
   var drawables = [];
   trees.forEach(function(t){
     var realZ = ((t.z - worldZ) % 120 + 120) % 120;
@@ -671,18 +656,15 @@ function drawSteve(cx, cy, scale) {
     if (depth <= 0.5) return;
     var scale = CAM.fov / depth;
     var baseX = CAM.cx + t.x * scale;
-    var baseY = CAM.horizon + CAM.camHeight * scale;
+    var baseY = groundYAt(depth);
     drawTree(baseX, baseY, t.scale * scale * 0.8, t.type);
   });
 
-  // Стив (со спины)
-  var steveScreen = project(0, 0, 0);
-  if (steveScreen) {
-    var steveScale = Math.min(58, Math.max(38, steveScreen.s * 0.55));
-    drawSteve(CAM.cx, H * 0.82 + steveYOffset, steveScale);
-  }
+  var steveDepth = CAM.camBack;
+  var steveScale = Math.min(58, Math.max(38, (CAM.fov / steveDepth) * 0.55));
+  var steveY = groundYAt(steveDepth) + steveYOffset;
+  drawSteve(CAM.cx, steveY, steveScale);
 
-  // Частицы
   for (var i = particles.length - 1; i >= 0; i--) {
     var p = particles[i];
     p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt;
@@ -692,14 +674,12 @@ function drawSteve(cx, cy, scale) {
   }
   ctx.globalAlpha = 1;
 
-  // Виньетка
   var vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.4, W/2, H/2, Math.max(W,H)*0.7);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
   vg.addColorStop(1, 'rgba(0,0,0,0.45)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }
 
-// ================= ЦИКЛ =================
 var lastT = performance.now();
 function loop(now) {
   var dt = Math.min(0.05, (now - lastT) / 1000);
@@ -720,7 +700,6 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-// ================= ПОБЕДА =================
 function onWin() {
   running = false;
   wins++;
@@ -744,7 +723,6 @@ function onWin() {
   }, 1800);
 }
 
-// ================= БУСТЫ / СБРОС =================
 function doJump(amount, reason, type) {
   meters += amount;
   if (meters < 0) meters = 0;
@@ -773,7 +751,6 @@ function resetProgress(reason) {
   beep(150, 0.3);
 }
 
-// ================= СТАРТ / ДЕМО =================
 function startGame() {
   running = true; meters = 0; likeBuffer = 0; steveYOffset = 0; worldZ = 0;
   updateHUD();
@@ -810,7 +787,6 @@ demoBtn.addEventListener('click', function() {
   }, 1300);
 });
 
-// ================= TIKTOK =================
 connectBtn.addEventListener('click', function() {
   var username = inputUser.value.trim().replace('@','');
   if (!username) { elStatus.textContent = 'Введи username'; return; }
