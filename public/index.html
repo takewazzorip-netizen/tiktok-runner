@@ -18,49 +18,41 @@
   #progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#00ff88,#00ccff); transition:width .15s; }
   #progress-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; text-shadow:1px 1px 0 #000; }
 
-  #feed { position:absolute; top:52px; left:50%; transform:translateX(-50%); width:230px; max-height:200px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
-  .feed-item { background:rgba(0,0,0,.8); padding:4px 8px; border-radius:5px; font-size:11px; border-left:3px solid #00ff88; animation:fadeIn .3s; text-align:center; }
+  #feed { position:absolute; top:52px; left:50%; transform:translateX(-50%); width:240px; max-height:180px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
+  .feed-item { background:rgba(0,0,0,.8); padding:4px 8px; border-radius:5px; font-size:10px; border-left:3px solid #00ff88; animation:fadeIn .3s; text-align:center; }
   .feed-item.like { border-color:#ff66cc; } .feed-item.gift { border-color:#ffcc00; }
   .feed-item.sub { border-color:#00ccff; } .feed-item.bad { border-color:#ff3333; }
   .feed-item.comment { border-color:#aaa; }
   @keyframes fadeIn { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:none;} }
 
-  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:190px; line-height:1.3; }
+  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:150px; line-height:1.3; }
   #status-bar.ok { color:#00ff88; border-color:#00aa44; } #status-bar.err { color:#ff5555; border-color:#aa2222; }
 
-  /* Панели помощи/помех */
-  .side-panel {
-    position:absolute; top:90px; width:150px; z-index:4;
-    background:rgba(0,0,0,.72); border:2px solid #444; border-radius:10px;
-    padding:8px 6px; display:flex; flex-direction:column; gap:5px;
-    pointer-events:none;
-  }
-  #help-panel { left:8px; border-color:#1f8a3a; box-shadow:0 0 14px rgba(0,255,136,.25); }
-  #hurt-panel { right:8px; border-color:#8a1f1f; box-shadow:0 0 14px rgba(255,51,51,.25); }
-  .side-panel h3 { font-size:10px; text-align:center; letter-spacing:.4px; margin-bottom:2px; }
+  .side-panel { position:absolute; top:80px; width:142px; z-index:4; background:rgba(0,0,0,.78); border:2px solid #444; border-radius:10px; padding:6px 4px; display:flex; flex-direction:column; gap:3px; pointer-events:none; }
+  #help-panel { left:6px; border-color:#1f8a3a; box-shadow:0 0 12px rgba(0,255,136,.2); }
+  #hurt-panel { right:6px; border-color:#8a1f1f; box-shadow:0 0 12px rgba(255,51,51,.2); }
+  .side-panel h3 { font-size:9px; text-align:center; margin-bottom:2px; }
   #help-panel h3 { color:#00ff88; }
   #hurt-panel h3 { color:#ff5555; }
-  .panel-row { display:flex; align-items:center; gap:6px; font-size:10px; line-height:1.15; padding:4px 5px; border-radius:5px; background:rgba(255,255,255,.05); }
-  .panel-row .ico { font-size:15px; width:20px; text-align:center; flex-shrink:0; }
+  .panel-row { display:flex; align-items:center; gap:4px; font-size:8px; line-height:1.15; padding:3px 4px; border-radius:5px; background:rgba(255,255,255,.05); }
+  .panel-row .ico { font-size:13px; width:18px; text-align:center; flex-shrink:0; }
   .panel-row .txt { flex:1; color:#eee; }
-  .panel-row b { color:#00ff88; }
+  .panel-row b { color:#00ff88; display:block; font-size:9px; }
   #hurt-panel .panel-row b { color:#ff5555; }
-  .panel-row .price { color:#ffcc00; font-size:9px; display:block; }
+  .panel-row .price { color:#ffcc00; font-size:8px; display:block; }
 
-  #start-screen { position:absolute; inset:0; background:rgba(0,0,0,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; z-index:10; text-align:center; padding:14px; overflow-y:auto; }
-  #start-screen h1 { font-size:19px; color:#00ff88; text-shadow:2px 2px 0 #000; line-height:1.25; }
+  #start-screen { position:absolute; inset:0; background:rgba(0,0,0,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; z-index:10; text-align:center; padding:14px; }
+  #start-screen h1 { font-size:19px; color:#00ff88; text-shadow:2px 2px 0 #000; }
   #start-screen p { font-size:11px; color:#aaa; max-width:330px; line-height:1.5; }
   input { padding:10px 12px; border-radius:6px; border:2px solid #555; background:#222; color:#fff; font-size:14px; width:88%; max-width:300px; font-family:inherit; text-align:center; }
   button { padding:11px 18px; background:#00cc44; border:none; border-radius:8px; color:#000; font-weight:bold; font-size:14px; cursor:pointer; font-family:inherit; width:88%; max-width:300px; }
-  button:active { transform:scale(.97); } button:disabled { background:#555; color:#999; }
+  button:disabled { background:#555; color:#999; }
   #status { font-size:11px; color:#ffcc00; min-height:26px; max-width:320px; }
   #reconnect-btn { position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,.75); color:#fff; border:2px solid #555; border-radius:6px; padding:5px 10px; font-size:11px; font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none; }
-  #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#0d0d0d; color:#00ff88; font-size:14px; z-index:99; }
 
-  /* Всплывающий баннер рывка */
   #boost-banner {
-    position:absolute; top:38%; left:50%; transform:translate(-50%, -50%) scale(0.8);
-    font-size:22px; font-weight:bold; text-shadow:2px 2px 0 #000;
+    position:absolute; top:36%; left:50%; transform:translate(-50%, -50%) scale(0.8);
+    font-size:21px; font-weight:bold; text-shadow:2px 2px 0 #000;
     padding:8px 18px; border-radius:10px; z-index:6;
     opacity:0; pointer-events:none; transition: opacity .25s, transform .25s;
     white-space:nowrap;
@@ -73,7 +65,6 @@
 </head>
 <body>
 <div id="game-wrap">
-  <div id="loading">Загрузка 3D-движка...</div>
   <canvas id="game"></canvas>
 
   <div id="hud">
@@ -81,23 +72,21 @@
     <div class="hud-box" id="goal">Цель: 100 000 м</div>
   </div>
 
-  <!-- Левая панель: помощь -->
   <div class="side-panel" id="help-panel">
     <h3>⚡ ПОМОЩЬ</h3>
-    <div class="panel-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b><span class="price">+100 м ускорение</span></span></div>
-    <div class="panel-row gift"><span class="ico">🌹</span><span class="txt"><b>Роза</b><span class="price">+500 м вперёд</span></span></div>
-    <div class="panel-row gift"><span class="ico">🍩</span><span class="txt"><b>Пончик / Титан</b><span class="price">+1500 м вперёд</span></span></div>
-    <div class="panel-row gift"><span class="ico">🫶</span><span class="txt"><b>Сердце из рук</b><span class="price">+2500 м телепорт</span></span></div>
+    <div class="panel-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b><span class="price">+100 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🌹</span><span class="txt"><b>Роза / Белая роза</b><span class="price">+500 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🍩</span><span class="txt"><b>Пончик (30💎)</b><span class="price">+1500 м</span></span></div>
+    <div class="panel-row gift"><span class="ico">🫶</span><span class="txt"><b>Сердце из рук (100💎)</b><span class="price">+2500 м</span></span></div>
   </div>
 
-  <!-- Правая панель: помешать -->
   <div class="side-panel" id="hurt-panel">
     <h3>☠️ ПОМЕШАТЬ</h3>
-    <div class="panel-row bad"><span class="ico">⭐</span><span class="txt"><b>Подписка</b><span class="price">−100 м назад</span></span></div>
-    <div class="panel-row bad"><span class="ico">💬</span><span class="txt"><b>GG</b><span class="price">−500 м назад</span></span></div>
-    <div class="panel-row bad"><span class="ico">🌹</span><span class="txt"><b>Роза</b><span class="price">−1500 м назад</span></span></div>
-    <div class="panel-row bad"><span class="ico">🎩</span><span class="txt"><b>Шляпа и усы</b><span class="price">−2500 м назад</span></span></div>
-    <div class="panel-row bad"><span class="ico">🌌</span><span class="txt"><b>Галактика</b><span class="price">СБРОС прогресса</span></span></div>
+    <div class="panel-row bad"><span class="ico">⭐</span><span class="txt"><b>Подписка</b><span class="price">−100 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🇬🇬</span><span class="txt"><b>Подарок GG (1💎)</b><span class="price">−500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🎩</span><span class="txt"><b>Диско-шляпа (299💎)</b><span class="price">−1500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🐻</span><span class="txt"><b>Мишка / Панда</b><span class="price">−2500 м</span></span></div>
+    <div class="panel-row bad"><span class="ico">🌌</span><span class="txt"><b>Галактика (1000💎)</b><span class="price">СБРОС!</span></span></div>
   </div>
 
   <div id="status-bar">Ожидание...</div>
@@ -121,51 +110,337 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
-  if (typeof THREE === 'undefined') {
-    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
-  }
-</script>
-<script>
-  if (typeof THREE === 'undefined') {
-    document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
-  }
-</script>
+const GOAL = 100000;
+const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
 
-<script>
-window.addEventListener('load', () => setTimeout(initGame, 300));
+let likeBuffer = 0;
+let meters = 0, running = false, ws = null, demoInterval = null;
 
-function initGame() {
-  const loading = document.getElementById('loading');
-  if (typeof THREE === 'undefined') {
-    loading.textContent = '❌ Не удалось загрузить 3D-движок. Обнови страницу.';
-    loading.style.color = '#ff5555';
+const elMeters = document.getElementById('meters');
+const elBar = document.getElementById('progress-bar');
+const elBarText = document.getElementById('progress-text');
+const elFeed = document.getElementById('feed');
+const elStatus = document.getElementById('status');
+const elStatusBar = document.getElementById('status-bar');
+const startScreen = document.getElementById('start-screen');
+const connectBtn = document.getElementById('connect-btn');
+const demoBtn = document.getElementById('demo-btn');
+const inputUser = document.getElementById('username');
+const reconnectBtn = document.getElementById('reconnect-btn');
+const boostBanner = document.getElementById('boost-banner');
+
+function setStatus(t, c='') { elStatusBar.textContent = t; elStatusBar.className = c; }
+function addFeed(text, type='') {
+  const div = document.createElement('div');
+  div.className = 'feed-item ' + type;
+  div.textContent = text;
+  elFeed.prepend(div);
+  while (elFeed.children.length > 4) elFeed.lastChild.remove();
+  setTimeout(() => { div.style.opacity='0'; div.style.transition='.5s'; }, 3200);
+  setTimeout(() => div.remove(), 3800);
+}
+function showBanner(text, kind) {
+  boostBanner.textContent = text;
+  boostBanner.className = 'show ' + kind;
+  clearTimeout(showBanner._t);
+  showBanner._t = setTimeout(() => { boostBanner.className = ''; }, 1100);
+}
+function updateHUD() {
+  elMeters.textContent = `${meters>=0?'+':''}${Math.floor(meters).toLocaleString('ru')} м`;
+  elMeters.classList.toggle('negative', meters < 0);
+  elBar.style.width = Math.min(100,(meters/GOAL)*100)+'%';
+  elBarText.textContent = `${Math.floor(meters).toLocaleString('ru')} / ${GOAL.toLocaleString('ru')} м`;
+}
+
+// ================= PSEUDO-3D =================
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const CAM = { cx: 0, horizon: 0, fov: 420, camHeight: 4.5, camBack: 9 };
+function project(x, y, z) {
+  const depth = z + CAM.camBack;
+  if (depth <= 0.1) return null;
+  const scale = CAM.fov / depth;
+  return { x: CAM.cx + x * scale, y: CAM.horizon + (CAM.camHeight - y) * scale, s: scale };
+}
+
+let worldZ = 0, steveBob = 0, steveYOffset = 0;
+
+const trees = [];
+for (let i = 0; i < 14; i++) trees.push({ x: (Math.random() > 0.5 ? 1 : -1) * (9 + Math.random() * 12), z: Math.random() * 100 });
+const clouds = [];
+for (let i = 0; i < 7; i++) clouds.push({ x: (Math.random() - 0.5) * 60, y: 16 + Math.random() * 8, z: Math.random() * 100, w: 8 + Math.random() * 8 });
+const particles = [];
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) particles.push({
+    x, y, vx:(Math.random()-0.5)*260, vy:-Math.random()*220-40,
+    life:0.9+Math.random()*0.4, color
+  });
+}
+
+function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
+  ctx.fillStyle = colorSide;
+  ctx.fillRect(screenX - width/2, screenY - height, width, height);
+  ctx.fillStyle = colorTop;
+  ctx.beginPath();
+  ctx.moveTo(screenX - width/2, screenY - height);
+  ctx.lineTo(screenX, screenY - height - width * 0.35);
+  ctx.lineTo(screenX + width/2, screenY - height);
+  ctx.lineTo(screenX, screenY - height + width * 0.35);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawSteve(cx, cy, scale) {
+  const u = scale;
+  const bob = Math.sin(steveBob) * 0.15 * u;
+  const swing = Math.sin(steveBob) * 0.8;
+  ctx.save();
+  ctx.translate(cx, cy + bob);
+
+  ctx.fillStyle = '#3f3fb5';
+  ctx.save(); ctx.translate(-0.45*u, -1.35*u); ctx.rotate(swing * 0.5);
+  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
+  ctx.fillStyle = '#3f3fb5';
+  ctx.save(); ctx.translate(0.45*u, -1.35*u); ctx.rotate(-swing * 0.5);
+  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
+
+  ctx.fillStyle = '#2bb8c4';
+  ctx.fillRect(-0.85*u, -3.35*u, 1.7*u, 2.0*u);
+
+  ctx.fillStyle = '#2bb8c4';
+  ctx.save(); ctx.translate(-1.22*u, -3.0*u); ctx.rotate(-swing * 0.7);
+  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
+  ctx.fillStyle = '#2bb8c4';
+  ctx.save(); ctx.translate(1.22*u, -3.0*u); ctx.rotate(swing * 0.7);
+  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
+
+  ctx.fillStyle = '#c68642';
+  ctx.fillRect(-0.75*u, -4.85*u, 1.5*u, 1.5*u);
+  ctx.fillStyle = '#3d2a1a';
+  ctx.fillRect(-0.8*u, -4.85*u, 1.6*u, 1.15*u);
+  ctx.fillRect(-0.82*u, -4.9*u, 1.64*u, 0.45*u);
+
+  ctx.restore();
+}
+
+function render(dt) {
+  CAM.cx = W / 2;
+  CAM.horizon = H * 0.42;
+  CAM.fov = W * 0.75;
+
+  const sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 40);
+  sky.addColorStop(0, '#5cb3ff');
+  sky.addColorStop(1, '#b6e3ff');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, CAM.horizon + 40);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  clouds.forEach(c => {
+    const depth = c.z + CAM.camBack;
+    if (depth <= 0.5) { c.z += 100; return; }
+    const scale = CAM.fov / depth;
+    const sx = CAM.cx + c.x * scale;
+    const sy = CAM.horizon + (CAM.camHeight - c.y) * scale;
+    const w = c.w * scale, h = w * 0.35;
+    ctx.fillRect(sx - w/2, sy - h/2, w, h);
+  });
+
+  const sunX = W * 0.78, sunY = H * 0.13;
+  const sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 55);
+  sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
+  sunGrad.addColorStop(0.4, 'rgba(255,240,150,0.8)');
+  sunGrad.addColorStop(1, 'rgba(255,240,150,0)');
+  ctx.fillStyle = sunGrad;
+  ctx.beginPath(); ctx.arc(sunX, sunY, 55, 0, Math.PI*2); ctx.fill();
+
+  const groundGrad = ctx.createLinearGradient(0, CAM.horizon + 30, 0, H);
+  groundGrad.addColorStop(0, '#7fd04a');
+  groundGrad.addColorStop(1, '#4a9e3a');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
+
+  ctx.fillStyle = '#6bbf3a';
+  ctx.beginPath();
+  ctx.moveTo(CAM.cx - 40, CAM.horizon + 30);
+  ctx.lineTo(CAM.cx + 40, CAM.horizon + 30);
+  ctx.lineTo(CAM.cx + W * 0.45, H);
+  ctx.lineTo(CAM.cx - W * 0.45, H);
+  ctx.closePath(); ctx.fill();
+
+  for (let i = 0; i < 14; i++) {
+    const z = ((i * 6) - (worldZ % 6));
+    const p1 = project(-3, 0, z), p2 = project(3, 0, z);
+    if (!p1 || !p2) continue;
+    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+    const p3 = project(3, 0, z + 2.5), p4 = project(-3, 0, z + 2.5);
+    if (!p3 || !p4) continue;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+    ctx.closePath(); ctx.fill();
+  }
+
+  const mountains = [
+    { x:-W*0.28, h:H*0.16, w:W*0.18 },
+    { x:-W*0.12, h:H*0.22, w:W*0.20 },
+    { x: W*0.04, h:H*0.19, w:W*0.18 },
+    { x: W*0.20, h:H*0.15, w:W*0.16 },
+    { x: W*0.34, h:H*0.13, w:W*0.14 }
+  ];
+  mountains.forEach(m => {
+    ctx.fillStyle = '#7a8fa6';
+    ctx.beginPath();
+    ctx.moveTo(CAM.cx + m.x - m.w/2, CAM.horizon + 40);
+    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
+    ctx.lineTo(CAM.cx + m.x + m.w/2, CAM.horizon + 40);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(CAM.cx + m.x - m.w*0.15, CAM.horizon + 40 - m.h*0.72);
+    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
+    ctx.lineTo(CAM.cx + m.x + m.w*0.15, CAM.horizon + 40 - m.h*0.72);
+    ctx.closePath(); ctx.fill();
+  });
+
+  const drawables = [];
+  trees.forEach(t => {
+    const realZ = ((t.z - worldZ) % 100 + 100) % 100;
+    drawables.push({ ...t, realZ });
+  });
+  drawables.sort((a, b) => b.realZ - a.realZ);
+  drawables.forEach(t => {
+    const depth = t.realZ + CAM.camBack;
+    if (depth <= 0.5) return;
+    const scale = CAM.fov / depth;
+    const baseX = CAM.cx + t.x * scale;
+    const baseY = CAM.horizon + CAM.camHeight * scale;
+    const blockW = 1.4 * scale, trunkH = 3 * scale, leavesH = 1.8 * scale;
+    drawBlockColumn(baseX, baseY, blockW * 0.6, trunkH, '#8b5a2b', '#6b4423');
+    ctx.fillStyle = '#2e7d32';
+    ctx.fillRect(baseX - blockW*1.2, baseY - trunkH - leavesH, blockW*2.4, leavesH);
+    ctx.fillStyle = '#3a9e40';
+    ctx.fillRect(baseX - blockW*0.9, baseY - trunkH - leavesH*1.7, blockW*1.8, leavesH*0.8);
+  });
+
+  const steveScreen = project(0, 0, 0);
+  if (steveScreen) {
+    const steveScale = Math.min(56, Math.max(38, steveScreen.s * 0.55));
+    drawSteve(CAM.cx, H * 0.82 + steveYOffset, steveScale);
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.min(1, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 5, 5);
+  }
+  ctx.globalAlpha = 1;
+}
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  if (running) {
+    const speed = 14 + (meters / GOAL) * 30;
+    worldZ += speed * dt;
+    steveBob += dt * speed * 0.9;
+    meters += speed * dt * 0.6;
+    if (meters >= GOAL) {
+      meters = GOAL; running = false;
+      addFeed('🏆 ПОБЕДА! 100 000 м', 'sub');
+      showBanner('🏆 ПОБЕДА!', 'plus');
+    }
+    updateHUD();
+  } else {
+    steveBob += dt * 2;
+  }
+
+  steveYOffset += (0 - steveYOffset) * 0.1;
+  render(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function doJump(amount, reason, type) {
+  meters += amount;
+  if (meters < 0) meters = 0;
+  if (meters > GOAL) meters = GOAL;
+  if (amount >= 0) {
+    steveYOffset = -amount * 0.004 - 12;
+    showBanner(`+${amount} м`, 'plus');
+    spawnParticles(CAM.cx, H * 0.78, '#00ff88', 18);
+  } else {
+    steveYOffset = 14;
+    showBanner(`${amount} м`, 'minus');
+    spawnParticles(CAM.cx, H * 0.78, '#ff3333', 18);
+  }
+  addFeed(`${amount>=0?'+':''}${amount} м — ${reason}`, type);
+  updateHUD();
+  if (meters >= GOAL && running) {
+    running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus');
+  }
+}
+
+function resetProgress(reason) {
+  meters = 0; worldZ = 0;
+  updateHUD();
+  showBanner('🔄 СБРОС!', 'reset');
+  addFeed(`0 м — ${reason}`, 'bad');
+  spawnParticles(CAM.cx, H * 0.78, '#ffcc00', 28);
+}
+
+function connectTikTok() {
+  const username = inputUser.value.trim().replace('@','');
+  if (!username) { elStatus.textContent = 'Введи username'; return; }
+  connectBtn.disabled = true;
+  setStatus('Подключение к серверу...');
+  if (ws) { try { ws.close(); } catch(e){} }
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => {
+    setStatus('Подключаемся к @'+username+'...');
+    ws.send(JSON.stringify({ type:'subscribe', uniqueId:username }));
+  };
+  ws.onmessage = ev => { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
+  ws.onerror = () => { setStatus('❌ Сервер недоступен', 'err'); connectBtn.disabled = false; };
+  ws.onclose = () => { if (running) addFeed('⚠ Соединение закрыто', 'bad'); };
+}
+
+// ============ ЛОГИКА ПОДАРКОВ ============
+function handleEvent(d) {
+  if (d.type === 'connected') { setStatus('✅ Подключено к @'+d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
+  if (d.type === 'status') { setStatus(d.text); return; }
+  if (d.type === 'error') { setStatus('❌ '+d.message, 'err'); elStatus.textContent = 'Ошибка: '+d.message; connectBtn.disabled = false; return; }
+  const user = d.user || 'зритель';
+
+  // Лайки: 100 лайков = +100 м
+  if (d.type === 'like') {
+    const cnt = d.count || 1;
+    likeBuffer += cnt;
+    if (likeBuffer >= 100) {
+      likeBuffer -= 100;
+      doJump(100, `100 лайков (${user})`, 'like');
+    } else {
+      addFeed(`+${cnt} лайк(ов) от ${user}`, 'like');
+    }
     return;
   }
-  loading.style.display = 'none';
 
-  const GOAL = 100000;
-  const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-
-  let likeBuffer = 0;
-  let meters = 0, running = false, ws = null, demoInterval = null;
-
-  const elMeters = document.getElementById('meters');
-  const elBar = document.getElementById('progress-bar');
-  const elBarText = document.getElementById('progress-text');
-  const elFeed = document.getElementById('feed');
-  const elStatus = document.getElementById('status');
-  const elStatusBar = document.getElementById('status-bar');
-  const startScreen = document.getElementById('start-screen');
-  const connectBtn = document.getElementById('connect-btn');
-  const demoBtn = document.getElementById('demo-btn');
-  const inputUser = document.getElementById('username');
-  const reconnectBtn = document.getElementById('reconnect-btn');
-  const boostBanner = document.getElementById('boost-banner');
-
-  function setStatus(t, c='') { elStatusBar.textContent = t; elStatusBar.className = c; }
-  function addFeed(text, type='') {
+  /text, type='') {
     const div = document.createElement('div');
     div.className = 'feed-item ' + type;
     div.textContent = text;
