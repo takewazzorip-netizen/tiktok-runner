@@ -46,7 +46,7 @@
   #start-screen p { font-size:11px; color:#aaa; max-width:330px; line-height:1.5; }
   input { padding:10px 12px; border-radius:6px; border:2px solid #555; background:#222; color:#fff; font-size:14px; width:88%; max-width:300px; font-family:inherit; text-align:center; }
   button { padding:11px 18px; background:#00cc44; border:none; border-radius:8px; color:#000; font-weight:bold; font-size:14px; cursor:pointer; font-family:inherit; width:88%; max-width:300px; }
-  button:disabled { background:#555; color:#999; }
+  button:active { transform:scale(.97); } button:disabled { background:#555; color:#999; }
   #status { font-size:11px; color:#ffcc00; min-height:26px; max-width:320px; }
   #reconnect-btn { position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,.75); color:#fff; border:2px solid #555; border-radius:6px; padding:5px 10px; font-size:11px; font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none; }
 
@@ -162,6 +162,280 @@ function resize() {
   W = window.innerWidth; H = window.innerHeight;
   canvas.width = W * DPR; canvas.height = H * DPR;
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const CAM = { cx: 0, horizon: 0, fov: 420, camHeight: 4.5, camBack: 9 };
+function project(x, y, z) {
+  const depth = z + CAM.camBack;
+  if (depth <= 0.1) return null;
+  const scale = CAM.fov / depth;
+  return { x: CAM.cx + x * scale, y: CAM.horizon + (CAM.camHeight - y) * scale, s: scale };
+}
+
+let worldZ = 0, steveBob = 0, steveYOffset = 0;
+
+const trees = [];
+for (let i = 0; i < 14; i++) trees.push({ x: (Math.random() > 0.5 ? 1 : -1) * (9 + Math.random() * 12), z: Math.random() * 100 });
+const clouds = [];
+for (let i = 0; i < 7; i++) clouds.push({ x: (Math.random() - 0.5) * 60, y: 16 + Math.random() * 8, z: Math.random() * 100, w: 8 + Math.random() * 8 });
+const particles = [];
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) particles.push({
+    x, y, vx:(Math.random()-0.5)*260, vy:-Math.random()*220-40,
+    life:0.9+Math.random()*0.4, color
+  });
+}
+
+function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
+  ctx.fillStyle = colorSide;
+  ctx.fillRect(screenX - width/2, screenY - height, width, height);
+  ctx.fillStyle = colorTop;
+  ctx.beginPath();
+  ctx.moveTo(screenX - width/2, screenY - height);
+  ctx.lineTo(screenX, screenY - height - width * 0.35);
+  ctx.lineTo(screenX + width/2, screenY - height);
+  ctx.lineTo(screenX, screenY - height + width * 0.35);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawSteve(cx, cy, scale) {
+  const u = scale;
+  const bob = Math.sin(steveBob) * 0.15 * u;
+  const swing = Math.sin(steveBob) * 0.8;
+  ctx.save();
+  ctx.translate(cx, cy + bob);
+
+  ctx.fillStyle = '#3f3fb5';
+  ctx.save(); ctx.translate(-0.45*u, -1.35*u); ctx.rotate(swing * 0.5);
+  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
+  ctx.fillStyle = '#3f3fb5';
+  ctx.save(); ctx.translate(0.45*u, -1.35*u); ctx.rotate(-swing * 0.5);
+  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
+
+  ctx.fillStyle = '#2bb8c4';
+  ctx.fillRect(-0.85*u, -3.35*u, 1.7*u, 2.0*u);
+
+  ctx.fillStyle = '#2bb8c4';
+  ctx.save(); ctx.translate(-1.22*u, -3.0*u); ctx.rotate(-swing * 0.7);
+  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
+  ctx.fillStyle = '#2bb8c4';
+  ctx.save(); ctx.translate(1.22*u, -3.0*u); ctx.rotate(swing * 0.7);
+  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
+
+  ctx.fillStyle = '#c68642';
+  ctx.fillRect(-0.75*u, -4.85*u, 1.5*u, 1.5*u);
+  ctx.fillStyle = '#3d2a1a';
+  ctx.fillRect(-0.8*u, -4.85*u, 1.6*u, 1.15*u);
+  ctx.fillRect(-0.82*u, -4.9*u, 1.64*u, 0.45*u);
+
+  ctx.restore();
+}
+
+function render(dt) {
+  CAM.cx = W / 2;
+  CAM.horizon = H * 0.42;
+  CAM.fov = W * 0.75;
+
+  const sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 40);
+  sky.addColorStop(0, '#5cb3ff');
+  sky.addColorStop(1, '#b6e3ff');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, CAM.horizon + 40);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  clouds.forEach(c => {
+    const depth = c.z + CAM.camBack;
+    if (depth <= 0.5) { c.z += 100; return; }
+    const scale = CAM.fov / depth;
+    const sx = CAM.cx + c.x * scale;
+    const sy = CAM.horizon + (CAM.camHeight - c.y) * scale;
+    const w = c.w * scale, h = w * 0.35;
+    ctx.fillRect(sx - w/2, sy - h/2, w, h);
+  });
+
+  const sunX = W * 0.78, sunY = H * 0.13;
+  const sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 55);
+  sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
+  sunGrad.addColorStop(0.4, 'rgba(255,240,150,0.8)');
+  sunGrad.addColorStop(1, 'rgba(255,240,150,0)');
+  ctx.fillStyle = sunGrad;
+  ctx.beginPath(); ctx.arc(sunX, sunY, 55, 0, Math.PI*2); ctx.fill();
+
+  const groundGrad = ctx.createLinearGradient(0, CAM.horizon + 30, 0, H);
+  groundGrad.addColorStop(0, '#7fd04a');
+  groundGrad.addColorStop(1, '#4a9e3a');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
+
+  ctx.fillStyle = '#6bbf3a';
+  ctx.beginPath();
+  ctx.moveTo(CAM.cx - 40, CAM.horizon + 30);
+  ctx.lineTo(CAM.cx + 40, CAM.horizon + 30);
+  ctx.lineTo(CAM.cx + W * 0.45, H);
+  ctx.lineTo(CAM.cx - W * 0.45, H);
+  ctx.closePath(); ctx.fill();
+
+  for (let i = 0; i < 14; i++) {
+    const z = ((i * 6) - (worldZ % 6));
+    const p1 = project(-3, 0, z), p2 = project(3, 0, z);
+    if (!p1 || !p2) continue;
+    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+    const p3 = project(3, 0, z + 2.5), p4 = project(-3, 0, z + 2.5);
+    if (!p3 || !p4) continue;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+    ctx.closePath(); ctx.fill();
+  }
+
+  const mountains = [
+    { x:-W*0.28, h:H*0.16, w:W*0.18 },
+    { x:-W*0.12, h:H*0.22, w:W*0.20 },
+    { x: W*0.04, h:H*0.19, w:W*0.18 },
+    { x: W*0.20, h:H*0.15, w:W*0.16 },
+    { x: W*0.34, h:H*0.13, w:W*0.14 }
+  ];
+  mountains.forEach(m => {
+    ctx.fillStyle = '#7a8fa6';
+    ctx.beginPath();
+    ctx.moveTo(CAM.cx + m.x - m.w/2, CAM.horizon + 40);
+    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
+    ctx.lineTo(CAM.cx + m.x + m.w/2, CAM.horizon + 40);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(CAM.cx + m.x - m.w*0.15, CAM.horizon + 40 - m.h*0.72);
+    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
+    ctx.lineTo(CAM.cx + m.x + m.w*0.15, CAM.horizon + 40 - m.h*0.72);
+    ctx.closePath(); ctx.fill();
+  });
+
+  const drawables = [];
+  trees.forEach(t => {
+    const realZ = ((t.z - worldZ) % 100 + 100) % 100;
+    drawables.push({ ...t, realZ });
+  });
+  drawables.sort((a, b) => b.realZ - a.realZ);
+  drawables.forEach(t => {
+    const depth = t.realZ + CAM.camBack;
+    if (depth <= 0.5) return;
+    const scale = CAM.fov / depth;
+    const baseX = CAM.cx + t.x * scale;
+    const baseY = CAM.horizon + CAM.camHeight * scale;
+    const blockW = 1.4 * scale, trunkH = 3 * scale, leavesH = 1.8 * scale;
+    drawBlockColumn(baseX, baseY, blockW * 0.6, trunkH, '#8b5a2b', '#6b4423');
+    ctx.fillStyle = '#2e7d32';
+    ctx.fillRect(baseX - blockW*1.2, baseY - trunkH - leavesH, blockW*2.4, leavesH);
+    ctx.fillStyle = '#3a9e40';
+    ctx.fillRect(baseX - blockW*0.9, baseY - trunkH - leavesH*1.7, blockW*1.8, leavesH*0.8);
+  });
+
+  const steveScreen = project(0, 0, 0);
+  if (steveScreen) {
+    const steveScale = Math.min(56, Math.max(38, steveScreen.s * 0.55));
+    drawSteve(CAM.cx, H * 0.82 + steveYOffset, steveScale);
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.min(1, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 5, 5);
+  }
+  ctx.globalAlpha = 1;
+}
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  if (running) {
+    const speed = 14 + (meters / GOAL) * 30;
+    worldZ += speed * dt;
+    steveBob += dt * speed * 0.9;
+    meters += speed * dt * 0.6;
+    if (meters >= GOAL) {
+      meters = GOAL; running = false;
+      addFeed('🏆 ПОБЕДА! 100 000 м', 'sub');
+      showBanner('🏆 ПОБЕДА!', 'plus');
+    }
+    updateHUD();
+  } else {
+    steveBob += dt * 2;
+  }
+
+  steveYOffset += (0 - steveYOffset) * 0.1;
+  render(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function doJump(amount, reason, type) {
+  meters += amount;
+  if (meters < 0) meters = 0;
+  if (meters > GOAL) meters = GOAL;
+  if (amount >= 0) {
+    steveYOffset = -amount * 0.004 - 12;
+    showBanner(`+${amount} м`, 'plus');
+    spawnParticles(CAM.cx, H * 0.78, '#00ff88', 18);
+  } else {
+    steveYOffset = 14;
+    showBanner(`${amount} м`, 'minus');
+    spawnParticles(CAM.cx, H * 0.78, '#ff3333', 18);
+  }
+  addFeed(`${amount>=0?'+':''}${amount} м — ${reason}`, type);
+  updateHUD();
+  if (meters >= GOAL && running) {
+    running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus');
+  }
+}
+
+function resetProgress(reason) {
+  meters = 0; worldZ = 0;
+  updateHUD();
+  showBanner('🔄 СБРОС!', 'reset');
+  addFeed(`0 м — ${reason}`, 'bad');
+  spawnParticles(CAM.cx, H * 0.78, '#ffcc00', 28);
+}
+
+function connectTikTok() {
+  const username = inputUser.value.trim().replace('@','');
+  if (!username) { elStatus.textContent = 'Введи username'; return; }
+  connectBtn.disabled = true;
+  setStatus('Подключение к серверу...');
+  if (ws) { try { ws.close(); } catch(e){} }
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => {
+    setStatus('Подключаемся к @'+username+'...');
+    ws.send(JSON.stringify({ type:'subscribe', uniqueId:username }));
+  };
+  ws.onmessage = ev => { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
+  ws.onerror = () => { setStatus('❌ Сервер недоступен', 'err'); connectBtn.disabled = false; };
+  ws.onclose = () => { if (running) addFeed('⚠ Соединение закрыто', 'bad'); };
+}
+
+// ============ ЛОГИКА ПОДАРКОВ ============
+function handleEvent(d) {
+  if (d.type === 'connected') { setStatus('✅ Подключено к @'+d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
+  if (d.type === 'status') { setStatus(d.text); return; }
+  if (d.type === 'error') { setStatus('❌ '+d.message, 'err'); elStatus.textContent = 'Ошибка: '+d.message; connectBtn.disabled = false; return; }
+  const user = d.user || 'зритель';
+
+  // Лайки: 100 лайков = +100 м
+  if (d.type === 'like') {
+    const cnt = d.count || 1;
+    likeBuffer += cnt;
+    if (likeBuffer >= 100) {
+      likeBuffer -= 100;
+      doJump(100, `100 лайков (${user})`, 'like');
+    } else {
+      addFeed(`+${cnt} лайк(ов) от ${useidth = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
 window.addEventListener('resize', resize);
