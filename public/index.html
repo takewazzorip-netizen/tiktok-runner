@@ -3,26 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Стив Бежит 100 000 м — TikTok Live</title>
+<title>Стив Бежит 100 000 м — 3D TikTok Live</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { background:#0d0d0d; font-family:'Courier New',monospace; color:#fff; overflow:hidden; height:100%; width:100%; }
   #game-wrap { position:relative; width:100vw; height:100vh; background:#000; overflow:hidden; }
   canvas { display:block; width:100%; height:100%; }
+
+  /* HUD */
   #hud { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; pointer-events:none; font-size:13px; font-weight:bold; text-shadow:2px 2px 0 #000; z-index:3; }
   .hud-box { background:rgba(0,0,0,.6); padding:5px 9px; border-radius:6px; border:2px solid #555; }
   #meters { color:#7fff7f; } #meters.negative { color:#ff5555; }
+
+  /* Прогресс */
   #progress-wrap { position:absolute; bottom:12px; left:14px; right:14px; height:22px; background:rgba(0,0,0,.65); border:2px solid #555; border-radius:11px; overflow:hidden; z-index:3; }
   #progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#00ff88,#00ccff); transition:width .15s; }
   #progress-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; text-shadow:1px 1px 0 #000; }
-  #feed { position:absolute; top:52px; right:8px; width:200px; max-height:260px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
+
+  /* Лента событий */
+  #feed { position:absolute; top:52px; right:8px; width:200px; max-height:220px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
   .feed-item { background:rgba(0,0,0,.8); padding:4px 8px; border-radius:5px; font-size:11px; border-left:3px solid #00ff88; animation:fadeIn .3s; }
   .feed-item.like { border-color:#ff66cc; } .feed-item.gift { border-color:#ffcc00; }
   .feed-item.sub { border-color:#00ccff; } .feed-item.bad { border-color:#ff3333; }
   .feed-item.comment { border-color:#aaa; }
   @keyframes fadeIn { from{opacity:0;transform:translateX(15px);} to{opacity:1;transform:none;} }
+
+  /* Статус */
   #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:190px; line-height:1.3; word-break:break-word; }
   #status-bar.ok { color:#00ff88; border-color:#00aa44; } #status-bar.err { color:#ff5555; border-color:#aa2222; }
+
+  /* Боковая подсказка */
+  #guide {
+    position:absolute; left:8px; top:90px; width:150px; z-index:4;
+    background:rgba(0,0,0,.72); border:2px solid #444; border-radius:10px;
+    padding:8px 6px; display:flex; flex-direction:column; gap:6px;
+    pointer-events:none; box-shadow:0 0 12px rgba(0,0,0,.5);
+  }
+  #guide h3 { font-size:10px; color:#00ff88; text-align:center; letter-spacing:.5px; margin-bottom:2px; }
+  .guide-row { display:flex; align-items:center; gap:6px; font-size:10px; line-height:1.2; padding:3px 4px; border-radius:5px; background:rgba(255,255,255,.04); }
+  .guide-row .ico { font-size:14px; width:18px; text-align:center; flex-shrink:0; }
+  .guide-row .txt { flex:1; color:#eee; }
+  .guide-row b { color:#00ff88; }
+  .guide-row.like b { color:#ff66cc; }
+  .guide-row.gift b { color:#ffcc00; }
+  .guide-row.sub b { color:#00ccff; }
+
+  /* Старт */
   #start-screen { position:absolute; inset:0; background:rgba(0,0,0,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; z-index:10; text-align:center; padding:14px; overflow-y:auto; }
   #start-screen h1 { font-size:19px; color:#00ff88; text-shadow:2px 2px 0 #000; line-height:1.25; }
   #start-screen p { font-size:11px; color:#aaa; max-width:330px; line-height:1.5; }
@@ -30,55 +56,59 @@
   button { padding:11px 18px; background:#00cc44; border:none; border-radius:8px; color:#000; font-weight:bold; font-size:14px; cursor:pointer; font-family:inherit; width:88%; max-width:300px; }
   button:active { transform:scale(.97); } button:disabled { background:#555; color:#999; }
   #status { font-size:11px; color:#ffcc00; min-height:26px; max-width:320px; }
-  .legend { display:flex; gap:8px; font-size:10px; color:#ccc; flex-wrap:wrap; justify-content:center; max-width:320px; }
-  .legend span { display:flex; align-items:center; gap:3px; }
-  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
   #reconnect-btn { position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,.75); color:#fff; border:2px solid #555; border-radius:6px; padding:5px 10px; font-size:11px; font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none; }
 </style>
 </head>
 <body>
 <div id="game-wrap">
   <canvas id="game"></canvas>
+
   <div id="hud">
     <div class="hud-box" id="meters">+0 м</div>
     <div class="hud-box" id="goal">Цель: 100 000 м</div>
   </div>
+
+  <div id="guide">
+    <h3>🎮 КАК ИГРАТЬ</h3>
+    <div class="guide-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b> = +100 м</span></div>
+    <div class="guide-row sub"><span class="ico">⭐</span><span class="txt"><b>Подписка</b> = +100 м</span></div>
+    <div class="guide-row sub"><span class="ico">🔁</span><span class="txt"><b>Репост</b> = +50 м</span></div>
+    <div class="guide-row gift"><span class="ico">🎁</span><span class="txt"><b>Подарок</b> = +50..500 м</span></div>
+    <div class="guide-row comment"><span class="ico">💬</span><span class="txt"><b>Коммент</b> = +5 м</span></div>
+  </div>
+
   <div id="status-bar">Ожидание...</div>
   <div id="feed"></div>
+
   <div id="progress-wrap">
     <div id="progress-bar"></div>
     <div id="progress-text">0 / 100 000 м</div>
   </div>
+
   <button id="reconnect-btn">⟳ Переподключить</button>
+
   <div id="start-screen">
-    <h1>🟩 Стив Бежит<br>100 000 метров</h1>
+    <h1>🟩 Стив Бежит<br>100 000 метров 3D</h1>
     <p>Введи TikTok username стримера (без @).<br>Сервер сам слушает эфир.</p>
     <input id="username" placeholder="TikTok username (без @)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
     <button id="connect-btn">Подключить TikTok</button>
     <button id="demo-btn" style="background:#ffcc00;">Демо-режим</button>
     <div id="status"></div>
-    <div class="legend">
-      <span><span class="dot" style="background:#ff66cc"></span>Лайк +2 м</span>
-      <span><span class="dot" style="background:#ffcc00"></span>Подарок +10..100 м</span>
-      <span><span class="dot" style="background:#00ccff"></span>Подписка +50 м</span>
-      <span><span class="dot" style="background:#aaa"></span>Коммент +5 м</span>
-    </div>
   </div>
 </div>
 
+<!-- Three.js из CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <script>
+// ============ КОНСТАНТЫ ============
 const GOAL = 100000;
 const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
 
+let likeBuffer = 0;
 let meters = 0, running = false, ws = null, demoInterval = null;
 
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-const scene = { w:0, h:0, groundY:0 };
-const steve = { x:0, y:0, w:50, h:70, speed:2.2, targetSpeed:2.2, bob:0 };
-const particles = [];
-const clouds = [];
-
+// ============ UI ============
 const elMeters = document.getElementById('meters');
 const elBar = document.getElementById('progress-bar');
 const elBarText = document.getElementById('progress-text');
@@ -91,20 +121,6 @@ const demoBtn = document.getElementById('demo-btn');
 const inputUser = document.getElementById('username');
 const reconnectBtn = document.getElementById('reconnect-btn');
 
-function resizeCanvas() {
-  const dpr = window.devicePixelRatio || 1;
-  const w = window.innerWidth, h = window.innerHeight;
-  canvas.width = w * dpr; canvas.height = h * dpr;
-  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  scene.w = w; scene.h = h; scene.groundY = h * 0.68;
-  steve.x = w * 0.18; steve.w = w * 0.11; steve.h = w * 0.16;
-  steve.y = scene.groundY - steve.h + 2;
-  clouds.length = 0;
-  for (let i=0;i<8;i++) clouds.push({ x:Math.random()*w, y:h*0.05+Math.random()*h*0.25, w:w*0.08+Math.random()*w*0.05, h:h*0.02 });
-}
-window.addEventListener('resize', resizeCanvas);
-
 function setStatus(t, c='') { elStatusBar.textContent = t; elStatusBar.className = c; }
 function addFeed(text, type='') {
   const div = document.createElement('div');
@@ -115,16 +131,6 @@ function addFeed(text, type='') {
   setTimeout(() => { div.style.opacity='0'; div.style.transition='.5s'; }, 3500);
   setTimeout(() => div.remove(), 4100);
 }
-function spawnParticles(color) {
-  for (let i=0;i<10;i++) particles.push({ x:steve.x+steve.w/2, y:steve.y+steve.h/2, vx:(Math.random()-0.5)*4, vy:-Math.random()*4-1, life:30, color });
-}
-function addMeters(amount, reason, type) {
-  meters += amount; if (meters < 0) meters = 0;
-  addFeed(`${amount>=0?'+':''}${amount} м — ${reason}`, type);
-  spawnParticles(amount>=0 ? '#00ff88' : '#ff3333');
-  updateHUD();
-  if (meters >= GOAL && running) { running = false; addFeed('🏆 ПОБЕДА!', 'sub'); }
-}
 function updateHUD() {
   elMeters.textContent = `${meters>=0?'+':''}${Math.floor(meters).toLocaleString('ru')} м`;
   elMeters.classList.toggle('negative', meters < 0);
@@ -132,41 +138,384 @@ function updateHUD() {
   elBarText.textContent = `${Math.floor(meters).toLocaleString('ru')} / ${GOAL.toLocaleString('ru')} м`;
 }
 
-function drawBackground() {
-  const W=scene.w, H=scene.h, gy=scene.groundY;
-  const sky = ctx.createLinearGradient(0,0,0,gy);
-  sky.addColorStop(0,'#5cb3ff'); sky.addColorStop(1,'#a0d8ff');
-  ctx.fillStyle = sky; ctx.fillRect(0,0,W,gy);
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  clouds.forEach(c => { c.x -= 0.3; if (c.x + c.w < 0) c.x = W; ctx.fillRect(c.x,c.y,c.w,c.h); });
-  ctx.fillStyle = '#6bbf59'; ctx.fillRect(0,gy,W,H*0.08);
-  ctx.fillStyle = '#4a9e3a'; ctx.fillRect(0,gy+H*0.08,W,H-gy-H*0.08);
-  ctx.fillStyle = '#3d7d2e';
-  const b = W*0.05;
-  for (let x=0;x<W;x+=b) ctx.fillRect(x, gy+H*0.08, b*0.5, b*0.5);
+// ============ 3D СЦЕНА ============
+const canvas = document.getElementById('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 60, 160);
+
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 400);
+
+// Свет
+const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+sun.position.set(50, 80, 40);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -60;
+sun.shadow.camera.right = 60;
+sun.shadow.camera.top = 60;
+sun.shadow.camera.bottom = -60;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 200;
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x3a7d2c, 0.6);
+scene.add(hemi);
+
+// Земля (много плиток-блоков, чтобы выглядело как Minecraft)
+const groundGroup = new THREE.Group();
+scene.add(groundGroup);
+
+const grassMat = new THREE.MeshLambertMaterial({ color: 0x5ea83a });
+const dirtMat = new THREE.MeshLambertMaterial({ color: 0x7a5230 });
+const grassTopMat = new THREE.MeshLambertMaterial({ color: 0x69b83f });
+
+const BLOCK = 2;
+const GROUND_LENGTH = 240;
+const GROUND_WIDTH = 40;
+
+// Создаём ряд блоков земли (полоса по X)
+function buildGroundSegment(offsetZ) {
+  const g = new THREE.Group();
+  for (let x = -GROUND_WIDTH; x < GROUND_WIDTH; x += BLOCK) {
+    const block = new THREE.Mesh(
+      new THREE.BoxGeometry(BLOCK, 1.2, BLOCK),
+      [dirtMat, dirtMat, grassTopMat, dirtMat, dirtMat, dirtMat]
+    );
+    block.position.set(x, -0.6, offsetZ);
+    block.receiveShadow = true;
+    g.add(block);
+  }
+  return g;
 }
-function drawSteve() {
-  const {x,y,w} = steve;
-  const bob = Math.sin(steve.bob)*2;
-  const bx=x, by=y+bob, s=w/50;
-  ctx.fillStyle='#c68642'; ctx.fillRect(bx+10*s,by,30*s,25*s);
-  ctx.fillStyle='#3d2a1a'; ctx.fillRect(bx+10*s,by,30*s,8*s);
-  ctx.fillStyle='#fff'; ctx.fillRect(bx+15*s,by+12*s,5*s,5*s); ctx.fillRect(bx+30*s,by+12*s,5*s,5*s);
-  ctx.fillStyle='#000'; ctx.fillRect(bx+17*s,by+14*s,3*s,3*s); ctx.fillRect(bx+32*s,by+14*s,3*s,3*s);
-  ctx.fillStyle='#7a4a2a'; ctx.fillRect(bx+20*s,by+20*s,10*s,2*s);
-  ctx.fillStyle='#00a8a8'; ctx.fillRect(bx+8*s,by+25*s,34*s,30*s);
-  ctx.fillStyle='#c68642'; ctx.fillRect(bx+2*s,by+25*s,8*s,22*s); ctx.fillRect(bx+40*s,by+25*s,8*s,22*s);
-  ctx.fillStyle='#2b4a8a';
-  const ls = Math.sin(steve.bob*2)*6*s;
-  ctx.fillRect(bx+12*s,by+55*s,12*s,15*s+ls); ctx.fillRect(bx+26*s,by+55*s,12*s,15*s-ls);
-  ctx.fillStyle='#3d2a1a';
-  ctx.fillRect(bx+10*s,by+70*s+ls,16*s,5*s); ctx.fillRect(bx+24*s,by+70*s-ls,16*s,5*s);
+
+const segments = [];
+for (let i = 0; i < 12; i++) {
+  const seg = buildGroundSegment(-i * BLOCK * 10);
+  groundGroup.add(seg);
+  segments.push(seg);
 }
-function drawParticles() {
-  for (let i=particles.length-1;i>=0;i--) {
-    const p=particles[i]; ctx.globalAlpha=p.life/30; ctx.fillStyle=p.color;
-    ctx.fillRect(p.x,p.y,4,4); p.x+=p.vx; p.y+=p.vy; p.vy+=0.15; p.life--;
-    if (p.life<=0) particles.splice(i,1);
+
+// Деревья и декор
+const decorGroup = new THREE.Group();
+scene.add(decorGroup);
+
+const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
+const leavesMat = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
+
+function makeTree(x, z) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4, 0.8), trunkMat);
+  trunk.position.y = 2;
+  trunk.castShadow = true;
+  g.add(trunk);
+  const leaves1 = new THREE.Mesh(new THREE.BoxGeometry(3, 1.6, 3), leavesMat);
+  leaves1.position.y = 4.2;
+  leaves1.castShadow = true;
+  g.add(leaves1);
+  const leaves2 = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 2), leavesMat);
+  leaves2.position.y = 5.4;
+  leaves2.castShadow = true;
+  g.add(leaves2);
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function makeBush(x, z) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), leavesMat);
+  b.position.set(x, 0.4, z);
+  b.castShadow = true;
+  return b;
+}
+
+// Расставляем деревья по обе стороны от дорожки
+for (let i = 0; i < 30; i++) {
+  const side = Math.random() > 0.5 ? 1 : -1;
+  const x = side * (6 + Math.random() * 22);
+  const z = -Math.random() * GROUND_LENGTH;
+  decorGroup.add(makeTree(x, z));
+}
+for (let i = 0; i < 25; i++) {
+  const side = Math.random() > 0.5 ? 1 : -1;
+  const x = side * (4 + Math.random() * 30);
+  const z = -Math.random() * GROUND_LENGTH;
+  decorGroup.add(makeBush(x, z));
+}
+
+// Солнце-диск
+const sunSphere = new THREE.Mesh(
+  new THREE.SphereGeometry(6, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0xfff6b0 })
+);
+sunSphere.position.set(40, 55, -80);
+scene.add(sunSphere);
+
+// Облака (плоские белые боксы)
+const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+const clouds = [];
+for (let i = 0; i < 14; i++) {
+  const c = new THREE.Mesh(new THREE.BoxGeometry(6 + Math.random()*8, 1.2, 3 + Math.random()*4), cloudMat);
+  c.position.set((Math.random()-0.5)*80, 18 + Math.random()*12, -Math.random()*GROUND_LENGTH);
+  scene.add(c);
+  clouds.push(c);
+}
+
+// ============ СТИВ (3D) ============
+const steveGroup = new THREE.Group();
+scene.add(steveGroup);
+
+const skinMat   = new THREE.MeshLambertMaterial({ color: 0xc68642 });
+const shirtMat  = new THREE.MeshLambertMaterial({ color: 0x00a8a8 });
+const pantsMat  = new THREE.MeshLambertMaterial({ color: 0x2b4a8a });
+const hairMat   = new THREE.MeshLambertMaterial({ color: 0x3d2a1a });
+const shoesMat  = new THREE.MeshLambertMaterial({ color: 0x3d2a1a });
+const eyeWhite  = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const eyeBlack  = new THREE.MeshBasicMaterial({ color: 0x000000 });
+
+// Голова
+const head = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), skinMat);
+head.position.y = 4.0;
+head.castShadow = true;
+steveGroup.add(head);
+
+// Волосы
+const hair = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.5, 1.7), hairMat);
+hair.position.y = 4.9;
+steveGroup.add(hair);
+
+// Глаза
+const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.05), eyeWhite);
+eyeL.position.set(-0.35, 4.05, 0.82);
+steveGroup.add(eyeL);
+const eyeR = eyeL.clone();
+eyeR.position.x = 0.35;
+steveGroup.add(eyeR);
+const pupL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.06), eyeBlack);
+pupL.position.set(-0.3, 4.02, 0.85);
+steveGroup.add(pupL);
+const pupR = pupL.clone();
+pupR.position.x = 0.4;
+steveGroup.add(pupR);
+
+// Тело
+const torso = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 0.9), shirtMat);
+torso.position.y = 2.3;
+torso.castShadow = true;
+steveGroup.add(torso);
+
+// Руки
+function makeArm(side) {
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.0, 0.7), shirtMat);
+  arm.position.set(side * 1.3, 2.3, 0);
+  arm.castShadow = true;
+  return arm;
+}
+const armL = makeArm(-1);
+const armR = makeArm(1);
+steveGroup.add(armL, armR);
+
+// Ноги
+function makeLeg(side) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.6, 0.8), pantsMat);
+  leg.position.set(side * 0.45, 0.8, 0);
+  leg.castShadow = true;
+  return leg;
+}
+const legL = makeLeg(-1);
+const legR = makeLeg(1);
+steveGroup.add(legL, legR);
+
+// Ботинки
+function makeShoe(side) {
+  const s = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.35, 1.0), shoesMat);
+  s.position.set(side * 0.45, 0.17, 0.05);
+  s.castShadow = true;
+  return s;
+}
+const shoeL = makeShoe(-1);
+const shoeR = makeShoe(1);
+steveGroup.add(shoeL, shoeR);
+
+// Начальная позиция
+steveGroup.position.set(0, 0, 0);
+
+// ============ ЧАСТИЦЫ ============
+const particleGeo = new THREE.BoxGeometry(0.3, 0.3, 0.3);
+const particles = [];
+function spawnParticles(color) {
+  for (let i = 0; i < 12; i++) {
+    const mat = new THREE.MeshBasicMaterial({ color });
+    const p = new THREE.Mesh(particleGeo, mat);
+    p.position.set(
+      steveGroup.position.x + (Math.random()-0.5)*1.5,
+      steveGroup.position.y + 2 + Math.random()*2,
+      steveGroup.position.z + (Math.random()-0.5)*1.5
+    );
+    p.userData.vx = (Math.random()-0.5)*4;
+    p.userData.vy = 2 + Math.random()*4;
+    p.userData.vz = (Math.random()-0.5)*4;
+    p.userData.life = 40;
+    scene.add(p);
+    particles.push(p);
+  }
+}
+
+// ============ УПРАВЛЕНИЕ СКОРОСТЬЮ ============
+let currentSpeed = 6; // блоков в секунду
+let targetSpeed = 6;
+
+// ============ ИГРОВОЙ ЦИКЛ ============
+let lastTime = performance.now();
+let bobPhase = 0;
+
+function animate(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (running) {
+    targetSpeed = 6 + (meters / GOAL) * 18;
+    currentSpeed += (targetSpeed - currentSpeed) * 0.02;
+
+    // Движение мира назад (эффект бега Стива)
+    const dz = currentSpeed * dt;
+    groundGroup.children.forEach(seg => {
+      seg.position.z += dz;
+      if (seg.position.z > GROUND_LENGTH / 2) seg.position.z -= GROUND_LENGTH;
+    });
+    decorGroup.children.forEach(obj => {
+      obj.position.z += dz;
+      if (obj.position.z > 20) obj.position.z -= GROUND_LENGTH + 20;
+    });
+    clouds.forEach(c => {
+      c.position.z += dz * 0.3;
+      if (c.position.z > 40) c.position.z -= GROUND_LENGTH;
+    });
+
+    // Метры растут автоматически (медленно)
+    meters += dz * 0.6;
+    if (meters >= GOAL) { meters = GOAL; running = false; addFeed('🏆 ПОБЕДА! 100 000 м', 'sub'); }
+    updateHUD();
+
+    // Анимация бега
+    bobPhase += dt * currentSpeed * 1.6;
+    const swing = Math.sin(bobPhase) * 0.9;
+    legL.rotation.x = swing;
+    legR.rotation.x = -swing;
+    armL.rotation.x = -swing * 0.8;
+    armR.rotation.x = swing * 0.8;
+    steveGroup.position.y = Math.abs(Math.sin(bobPhase)) * 0.15;
+  }
+
+  // Камера от третьего лица (сзади и чуть сверху)
+  const camTarget = new THREE.Vector3(steveGroup.position.x, steveGroup.position.y + 3.2, steveGroup.position.z);
+  const camPos = new THREE.Vector3(
+    steveGroup.position.x + 1.5,
+    steveGroup.position.y + 6.5,
+    steveGroup.position.z + 10
+  );
+  camera.position.lerp(camPos, 0.08);
+  camera.lookAt(camTarget);
+
+  // Частицы
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.position.x += p.userData.vx * dt;
+    p.position.y += p.userData.vy * dt;
+    p.position.z += p.userData.vz * dt;
+    p.userData.vy -= 12 * dt;
+    p.userData.life--;
+    p.material.opacity = p.userData.life / 40;
+    p.material.transparent = true;
+    if (p.userData.life <= 0) {
+      scene.remove(p);
+      particles.splice(i, 1);
+    }
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+// ============ АДАПТАЦИЯ ============
+function onResize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', onResize);
+
+// ============ МЕТРЫ И ЭФФЕКТЫ ============
+function addMeters(amount, reason, type) {
+  meters += amount;
+  if (meters < 0) meters = 0;
+  if (amount !== 0) addFeed(`${amount>=0?'+':''}${amount} м — ${reason}`, type);
+  spawnParticles(amount >= 0 ? 0x00ff88 : 0xff3333);
+  updateHUD();
+  if (meters >= GOAL && running) {
+    meters = GOAL;
+    running = false;
+    addFeed('🏆 ПОБЕДА!', 'sub');
+  }
+}
+
+// ============ ПОДКЛЮЧЕНИЕ ============
+function connectTikTok() {
+  const username = inputUser.value.trim().replace('@','');
+  if (!username) { elStatus.textContent = 'Введи username'; return; }
+  connectBtn.disabled = true;
+  setStatus('Подключение к серверу...');
+  if (ws) { try { ws.close(); } catch(e){} }
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => {
+    setStatus('Подключаемся к @'+username+'...');
+    ws.send(JSON.stringify({ type:'subscribe', uniqueId:username }));
+  };
+  ws.onmessage = ev => { try { handleEvent(JSON.parse(ev.data)); } catch(e){} };
+  ws.onerror = () => { setStatus('❌ Сервер недоступен', 'err'); connectBtn.disabled = false; };
+  ws.onclose = () => { if (running) addFeed('⚠ Соединение закрыто', 'bad'); };
+}
+
+function handleEvent(d) {
+  if (d.type === 'connected') { setStatus('✅ Подключено к @'+d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
+  if (d.type === 'status') { setStatus(d.text); return; }
+  if (d.type === 'error') { setStatus('❌ '+d.message, 'err'); elStatus.textContent = 'Ошибка: '+d.message; connectBtn.disabled = false; return; }
+  const user = d.user || 'зритель';
+
+  if (d.type === 'like') {
+    const cnt = d.count || 1;
+    likeBuffer += cnt;
+    addMeters(cnt, `Лайк от ${user}`, 'like');
+    if (likeBuffer >= 100) {
+      likeBuffer -= 100;
+      addFeed('❤️ 100 лайков = +100 м бонус!', 'like');
+    }
+  }
+  else if (d.type === 'gift') {
+    const m = Math.max(50, Math.min(500, (d.diamondCount||1)*10*(d.repeatCount||1)));
+    addMeters(m, `Подарок ${d.giftName||'🎁'} от ${user}`, 'gift');
+  }
+  else if (d.type === 'follow') {
+    addMeters(100, `Подписка от ${user}`, 'sub');
+  }
+  else if (d.type === 'share') {
+    addMeters(50, `Репост от ${user}`, 'sub');
+  }
+  else if (d.type === 'comment') {
+    addMeters(5, `Коммент: ${(d.comment||'').slice(0,20)}`, 'comment');
+  }
+}
+
+function startDemo() {
+  startGame();
+  addFeed('p.life<=0) particles.splice(i,1);
   }
   ctx.globalAlpha=1;
 }
