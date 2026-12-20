@@ -13,25 +13,19 @@
                      radial-gradient(circle at 80% 90%, #2a1b3a 0%, transparent 40%);
   }
   #game-wrap { position:relative; width:100vw; height:100vh; background:#000; overflow:hidden; }
-
   canvas { display:block; width:100%; height:100%; }
 
-  /* Верхний HUD */
   #hud { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; gap:8px; pointer-events:none; font-size:13px; font-weight:bold; z-index:5; }
   .hud-box {
     background:rgba(0,0,0,.7); padding:6px 11px; border-radius:10px;
     border:2px solid #3a4a5a; text-shadow:2px 2px 0 #000;
     box-shadow:0 0 10px rgba(0,255,255,.15);
-    backdrop-filter:blur(3px);
   }
   #meters { color:#7fff7f; }
   #meters.negative { color:#ff5555; }
-
-  /* Победная плашка */
   #wins-box { color:#ffd54a; font-size:13px; }
   #wins-box b { color:#fff; }
 
-  /* Красивая шкала прогресса СВЕРХУ */
   #top-progress-wrap {
     position:absolute; top:56px; left:14px; right:14px; height:26px;
     background:linear-gradient(180deg, rgba(0,0,0,.8), rgba(20,30,50,.8));
@@ -49,19 +43,16 @@
   #top-progress-bar::after {
     content:''; position:absolute; inset:0;
     background:linear-gradient(180deg, rgba(255,255,255,.4), transparent 60%);
-    pointer-events:none;
   }
   #top-progress-text {
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-size:11px; font-weight:bold; text-shadow:1px 1px 2px #000;
     letter-spacing:.5px;
   }
-  /* Отметки на шкале */
   #top-progress-marks { position:absolute; inset:0; display:flex; pointer-events:none; }
   #top-progress-marks div { flex:1; border-right:1px dashed rgba(255,255,255,.12); }
   #top-progress-marks div:last-child { border-right:none; }
 
-  /* Лента событий */
   #feed { position:absolute; top:92px; left:50%; transform:translateX(-50%); width:240px; max-height:150px; overflow:hidden; display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:3; }
   .feed-item {
     background:rgba(0,0,0,.85); padding:4px 9px; border-radius:6px;
@@ -79,36 +70,51 @@
     position:absolute; top:92px; left:10px; z-index:4;
     background:rgba(0,0,0,.8); padding:4px 8px; border-radius:6px;
     font-size:10px; color:#ffcc00; border:1px solid #444;
-    max-width:150px; line-height:1.3; box-shadow:0 2px 6px rgba(0,0,0,.5);
+    max-width:150px; line-height:1.3;
   }
-  #status-bar.ok  { color:#00ff88; border-color:#00aa44; box-shadow:0 0 8px rgba(0,255,136,.4); }
+  #status-bar.ok  { color:#00ff88; border-color:#00aa44; }
   #status-bar.err { color:#ff5555; border-color:#aa2222; }
 
-  /* Боковые панели */
   .side-panel {
     position:absolute; top:130px; width:142px; z-index:4;
     background:linear-gradient(180deg, rgba(10,20,30,.92), rgba(5,10,15,.92));
     border:2px solid #444; border-radius:12px; padding:7px 5px;
     display:flex; flex-direction:column; gap:4px; pointer-events:none;
-    box-shadow:0 4px 14px rgba(0,0,0,.6);
   }
   #help-panel { left:6px; border-color:#1f8a3a; box-shadow:0 0 14px rgba(0,255,136,.25); }
   #hurt-panel { right:6px; border-color:#8a1f1f; box-shadow:0 0 14px rgba(255,51,51,.25); }
-  .side-panel h3 { font-size:10px; text-align:center; margin-bottom:2px; letter-spacing:.5px; }
-  #help-panel h3 { color:#00ff88; text-shadow:0 0 6px rgba(0,255,136,.5); }
-  #hurt-panel h3 { color:#ff5555; text-shadow:0 0 6px rgba(255,51,51,.5); }
-  .panel-row {
-    display:flex; align-items:center; gap:4px; font-size:8px; line-height:1.15;
-    padding:3px 4px; border-radius:6px; background:rgba(255,255,255,.05);
-    transition:.2s;
-  }
+  .side-panel h3 { font-size:10px; text-align:center; margin-bottom:2px; }
+  #help-panel h3 { color:#00ff88; }
+  #hurt-panel h3 { color:#ff5555; }
+  .panel-row { display:flex; align-items:center; gap:4px; font-size:8px; line-height:1.15; padding:3px 4px; border-radius:6px; background:rgba(255,255,255,.05); }
   .panel-row .ico { font-size:14px; width:18px; text-align:center; flex-shrink:0; }
   .panel-row .txt { flex:1; color:#eee; }
   .panel-row b { color:#00ff88; display:block; font-size:9px; }
   #hurt-panel .panel-row b { color:#ff5555; }
   .panel-row .price { color:#ffcc00; font-size:8px; display:block; }
 
-  /* Стартовый экран */
+  #top-likers {
+    position:absolute; bottom:52px; left:6px; width:165px; z-index:4;
+    background:linear-gradient(180deg, rgba(25,10,25,.92), rgba(10,5,15,.92));
+    border:2px solid #a55bff; border-radius:12px; padding:7px 6px;
+    pointer-events:none; box-shadow:0 0 14px rgba(165,91,255,.35);
+  }
+  #top-likers h3 {
+    font-size:10px; color:#e0aaff; text-align:center; margin-bottom:4px;
+    letter-spacing:.5px; text-shadow:0 0 6px rgba(165,91,255,.6);
+  }
+  #top-likers-list { display:flex; flex-direction:column; gap:3px; }
+  .liker-row {
+    display:flex; align-items:center; gap:4px; font-size:9px;
+    padding:3px 5px; border-radius:5px; background:rgba(255,255,255,.05);
+  }
+  .liker-row.top1 { background:linear-gradient(90deg, rgba(255,215,0,.25), rgba(255,215,0,.05)); }
+  .liker-row.top2 { background:linear-gradient(90deg, rgba(192,192,192,.22), rgba(192,192,192,.05)); }
+  .liker-row.top3 { background:linear-gradient(90deg, rgba(205,127,50,.22), rgba(205,127,50,.05)); }
+  .liker-place { width:14px; color:#ffd54a; font-weight:bold; font-size:9px; }
+  .liker-name { flex:1; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .liker-count { color:#ff66cc; font-weight:bold; font-size:9px; }
+
   #start-screen {
     position:absolute; inset:0; background:rgba(0,0,0,.94);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -140,7 +146,6 @@
     font-family:inherit; cursor:pointer; width:auto; max-width:none; display:none;
   }
 
-  /* Баннер буста */
   #boost-banner {
     position:absolute; top:38%; left:50%; transform:translate(-50%,-50%) scale(.6);
     font-size:24px; font-weight:bold; text-shadow:2px 2px 0 #000;
@@ -154,7 +159,6 @@
   #boost-banner.reset { color:#ffcc00; background:rgba(60,50,0,.9); border:3px solid #ffcc00; box-shadow:0 0 24px rgba(255,204,0,.6); }
   #boost-banner.win   { color:#fff; background:linear-gradient(90deg,#ff6a00,#ee0979); border:3px solid #fff; box-shadow:0 0 40px rgba(255,150,0,.9); font-size:26px; }
 
-  /* Экран победы */
   #victory-overlay {
     position:absolute; inset:0; z-index:30; display:none;
     flex-direction:column; align-items:center; justify-content:center; gap:16px;
@@ -170,13 +174,11 @@
 <div id="game-wrap">
   <canvas id="game"></canvas>
 
-  <!-- Верхний HUD -->
   <div id="hud">
     <div class="hud-box" id="meters">+0 м</div>
     <div class="hud-box" id="wins-box">🏆 Побед: <b>0</b> / 10</div>
   </div>
 
-  <!-- Шкала прогресса сверху -->
   <div id="top-progress-wrap">
     <div id="top-progress-bar"></div>
     <div id="top-progress-marks">
@@ -186,7 +188,6 @@
     <div id="top-progress-text">0 / 100 000 м</div>
   </div>
 
-  <!-- Панель помощи -->
   <div class="side-panel" id="help-panel">
     <h3>⚡ ПОМОЩЬ</h3>
     <div class="panel-row like"><span class="ico">❤️</span><span class="txt"><b>100 лайков</b><span class="price">+100 м</span></span></div>
@@ -195,7 +196,6 @@
     <div class="panel-row gift"><span class="ico">🫶</span><span class="txt"><b>Сердце из рук</b><span class="price">+2500 м</span></span></div>
   </div>
 
-  <!-- Панель помех -->
   <div class="side-panel" id="hurt-panel">
     <h3>☠️ ПОМЕШАТЬ</h3>
     <div class="panel-row bad"><span class="ico">⭐</span><span class="txt"><b>Подписка</b><span class="price">−100 м</span></span></div>
@@ -209,9 +209,15 @@
   <div id="feed"></div>
   <div id="boost-banner"></div>
 
+  <div id="top-likers">
+    <h3>🔥 ТОП ПО ЛАЙКАМ</h3>
+    <div id="top-likers-list">
+      <div class="liker-row"><span class="liker-place">—</span><span class="liker-name">пусто</span><span class="liker-count">0</span></div>
+    </div>
+  </div>
+
   <button id="reconnect-btn">⟳ Переподключить</button>
 
-  <!-- Старт -->
   <div id="start-screen">
     <h1>🟩 Стив Бежит<br>100 000 м × 10 побед</h1>
     <p>Введи TikTok username стримера (без @).<br>Сервер сам слушает эфир.<br>Победи 10 раз!</p>
@@ -221,7 +227,6 @@
     <div id="status"></div>
   </div>
 
-  <!-- Экран глобальной победы -->
   <div id="victory-overlay">
     <h1>🏆 ЧЕМПИОН!</h1>
     <p>Ты одержал <b>10 побед</b> подряд!<br>Стив пробежал 1 000 000 метров!</p>
@@ -229,21 +234,24 @@
   </div>
 </div>
 <script>
-// ================= КОНСТАНТЫ =================
-var GOAL = 100000;              // 100 000 м за одну победу
-var WINS_NEEDED = 10;           // нужно 10 побед
+var GOAL = 100000;
+var WINS_NEEDED = 10;
 var WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
 
 var meters = 0, wins = 0, running = false, ws = null, demoInterval = null;
 var likeBuffer = 0;
 
-// Загружаем сохранённые победы
 try {
   var savedWins = parseInt(localStorage.getItem('steve_wins') || '0', 10);
   if (!isNaN(savedWins) && savedWins >= 0) wins = savedWins;
 } catch(e) {}
 
-// ================= DOM =================
+var likeLeaders = {};
+try {
+  var savedLeaders = JSON.parse(localStorage.getItem('steve_like_leaders') || '{}');
+  if (savedLeaders && typeof savedLeaders === 'object') likeLeaders = savedLeaders;
+} catch(e) {}
+
 var elMeters = document.getElementById('meters');
 var elWinsBox = document.getElementById('wins-box');
 var elTopBar = document.getElementById('top-progress-bar');
@@ -251,6 +259,7 @@ var elTopText = document.getElementById('top-progress-text');
 var elFeed = document.getElementById('feed');
 var elStatus = document.getElementById('status');
 var elStatusBar = document.getElementById('status-bar');
+var elTopList = document.getElementById('top-likers-list');
 var startScreen = document.getElementById('start-screen');
 var victoryOverlay = document.getElementById('victory-overlay');
 var connectBtn = document.getElementById('connect-btn');
@@ -260,7 +269,6 @@ var inputUser = document.getElementById('username');
 var reconnectBtn = document.getElementById('reconnect-btn');
 var boostBanner = document.getElementById('boost-banner');
 
-// ================= УТИЛИТЫ =================
 function setStatus(t, c) { elStatusBar.textContent = t; elStatusBar.className = c || ''; }
 function addFeed(text, type) {
   var div = document.createElement('div');
@@ -286,7 +294,35 @@ function updateHUD() {
   elTopText.textContent = Math.floor(meters).toLocaleString('ru') + ' / ' + GOAL.toLocaleString('ru') + ' м (' + pct.toFixed(1) + '%)';
 }
 
-// ================= ЗВУК (простой бип через WebAudio) =================
+// ================= ТОП ПО ЛАЙКАМ =================
+function addLikeToLeader(user, count) {
+  if (!user || user === 'зритель') return;
+  if (!likeLeaders[user]) likeLeaders[user] = 0;
+  likeLeaders[user] += count;
+  renderTopLikers();
+  try { localStorage.setItem('steve_like_leaders', JSON.stringify(likeLeaders)); } catch(e) {}
+}
+function renderTopLikers() {
+  var entries = Object.keys(likeLeaders).map(function(k){ return { name: k, count: likeLeaders[k] }; });
+  entries.sort(function(a,b){ return b.count - a.count; });
+  entries = entries.slice(0, 5);
+  if (entries.length === 0) {
+    elTopList.innerHTML = '<div class="liker-row"><span class="liker-place">—</span><span class="liker-name">пусто</span><span class="liker-count">0</span></div>';
+    return;
+  }
+  var html = '';
+  entries.forEach(function(e, i){
+    var cls = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1);
+    html += '<div class="liker-row ' + cls + '">' +
+            '<span class="liker-place">' + medal + '</span>' +
+            '<span class="liker-name">' + e.name.replace(/</g,'&lt;').slice(0,14) + '</span>' +
+            '<span class="liker-count">' + e.count + '</span></div>';
+  });
+  elTopList.innerHTML = html;
+}
+
+// ================= ЗВУК =================
 var audioCtx = null;
 function beep(freq, dur) {
   try {
@@ -302,7 +338,70 @@ function beep(freq, dur) {
   } catch(e) {}
 }
 
-// ================= CANVAS ПСЕВДО-3D =================
+// ================= ФОНОВАЯ ЛАМПОВАЯ МУЗЫКА =================
+var musicCtx = null, musicPlaying = false, musicTimer = null, musicMasterGain = null, chordIndex = 0;
+var CHORDS = [
+  [220.00, 261.63, 329.63],
+  [174.61, 220.00, 261.63],
+  [130.81, 164.81, 196.00],
+  [196.00, 246.94, 293.66]
+];
+function startLampMusic() {
+  if (musicPlaying) return;
+  try {
+    if (!musicCtx) musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (musicCtx.state === 'suspended') musicCtx.resume();
+    musicMasterGain = musicCtx.createGain();
+    musicMasterGain.gain.value = 0.0;
+    musicMasterGain.connect(musicCtx.destination);
+    musicMasterGain.gain.linearRampToValueAtTime(0.14, musicCtx.currentTime + 2);
+    musicPlaying = true;
+    playChord();
+    musicTimer = setInterval(playChord, 3200);
+  } catch(e) {}
+}
+function playChord() {
+  if (!musicPlaying || !musicCtx) return;
+  var now = musicCtx.currentTime;
+  var chord = CHORDS[chordIndex % CHORDS.length];
+  chordIndex++;
+  chord.forEach(function(freq){
+    var osc = musicCtx.createOscillator();
+    var gain = musicCtx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.25, now + 0.6);
+    gain.gain.linearRampToValueAtTime(0.2, now + 2.2);
+    gain.gain.linearRampToValueAtTime(0, now + 3.2);
+    osc.connect(gain); gain.connect(musicMasterGain);
+    osc.start(now); osc.stop(now + 3.3);
+  });
+  var melodyNotes = [523.25, 587.33, 659.25, 783.99, 880.00];
+  var mfreq = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
+  var mOsc = musicCtx.createOscillator();
+  var mGain = musicCtx.createGain();
+  mOsc.type = 'triangle'; mOsc.frequency.value = mfreq;
+  mGain.gain.setValueAtTime(0, now + 0.4);
+  mGain.gain.linearRampToValueAtTime(0.09, now + 0.8);
+  mGain.gain.linearRampToValueAtTime(0, now + 2.4);
+  mOsc.connect(mGain); mGain.connect(musicMasterGain);
+  mOsc.start(now + 0.4); mOsc.stop(now + 2.5);
+  var bass = musicCtx.createOscillator();
+  var bGain = musicCtx.createGain();
+  bass.type = 'sine'; bass.frequency.value = chord[0] / 2;
+  bGain.gain.setValueAtTime(0, now);
+  bGain.gain.linearRampToValueAtTime(0.18, now + 0.3);
+  bGain.gain.linearRampToValueAtTime(0, now + 2.8);
+  bass.connect(bGain); bGain.connect(musicMasterGain);
+  bass.start(now); bass.stop(now + 2.9);
+}
+function stopLampMusic() {
+  musicPlaying = false;
+  if (musicTimer) clearInterval(musicTimer);
+  if (musicMasterGain && musicCtx) musicMasterGain.gain.linearRampToValueAtTime(0, musicCtx.currentTime + 0.8);
+}
+
+// ================= CANVAS 3D =================
 var canvas = document.getElementById('game');
 var ctx = canvas.getContext('2d');
 var W = 0, H = 0, DPR = 1;
@@ -316,7 +415,7 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-var CAM = { cx: 0, horizon: 0, fov: 420, camHeight: 4.5, camBack: 9 };
+var CAM = { cx: 0, horizon: 0, fov: 420, camHeight: 5.0, camBack: 9.5 };
 function project(x, y, z) {
   var depth = z + CAM.camBack;
   if (depth <= 0.1) return null;
@@ -325,21 +424,44 @@ function project(x, y, z) {
 }
 
 var worldZ = 0, steveBob = 0, steveYOffset = 0;
+
 var trees = [];
-for (var i = 0; i < 14; i++) trees.push({ x: (Math.random() > 0.5 ? 1 : -1) * (9 + Math.random() * 12), z: Math.random() * 100 });
+for (var i = 0; i < 20; i++) {
+  trees.push({
+    x: (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 16),
+    z: Math.random() * 120,
+    scale: 0.9 + Math.random() * 0.8,
+    type: Math.random() > 0.7 ? 'pine' : 'oak'
+  });
+}
 var clouds = [];
-for (var i = 0; i < 7; i++) clouds.push({ x: (Math.random() - 0.5) * 60, y: 16 + Math.random() * 8, z: Math.random() * 100, w: 8 + Math.random() * 8 });
+for (var i = 0; i < 9; i++) {
+  clouds.push({ x:(Math.random()-0.5)*80, y:16+Math.random()*10, z:Math.random()*120, w:9+Math.random()*10, h:2.5+Math.random()*1.5 });
+}
+var tufts = [];
+for (var i = 0; i < 70; i++) {
+  var side = Math.random() > 0.5 ? 1 : -1;
+  tufts.push({
+    x: side * (4.5 + Math.random() * 14),
+    z: Math.random() * 120,
+    color: Math.random() > 0.75 ? ['#ffd83a','#ff5a5a','#5a9cff','#ffffff'][Math.floor(Math.random()*4)] : null,
+    h: 0.7 + Math.random() * 0.7
+  });
+}
+var rocks = [];
+for (var i = 0; i < 12; i++) {
+  var side = Math.random() > 0.5 ? 1 : -1;
+  rocks.push({ x: side * (7 + Math.random() * 18), z: Math.random() * 120, size: 0.6 + Math.random() * 0.9 });
+}
 var particles = [];
 function spawnParticles(x, y, color, count) {
   for (var i = 0; i < count; i++) particles.push({
-    x: x, y: y, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 220 - 40,
-    life: 0.9 + Math.random() * 0.4, color: color
+    x: x, y: y, vx:(Math.random()-0.5)*260, vy:-Math.random()*220-40,
+    life:0.9+Math.random()*0.4, color:color
   });
 }
-
 function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
-  ctx.fillStyle = colorSide;
-  ctx.fillRect(screenX - width/2, screenY - height, width, height);
+  ctx.fillStyle = colorSide; ctx.fillRect(screenX - width/2, screenY - height, width, height);
   ctx.fillStyle = colorTop;
   ctx.beginPath();
   ctx.moveTo(screenX - width/2, screenY - height);
@@ -348,7 +470,26 @@ function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
   ctx.lineTo(screenX, screenY - height + width * 0.35);
   ctx.closePath(); ctx.fill();
 }
-
+function drawTree(baseX, baseY, scale, type) {
+  var trunkW = 0.55 * scale, trunkH = 2.6 * scale;
+  drawBlockColumn(baseX, baseY, trunkW, trunkH, '#a06b3a', '#6b4423');
+  if (type === 'pine') {
+    var cols = ['#1f6e2c','#278a37','#30a341'], sizes = [2.2, 1.7, 1.2];
+    for (var j = 0; j < 3; j++) {
+      var w = sizes[j] * scale, y = baseY - trunkH - (j * 0.9 * scale);
+      ctx.fillStyle = cols[j];
+      ctx.beginPath();
+      ctx.moveTo(baseX - w, y);
+      ctx.lineTo(baseX, y - w * 1.1);
+      ctx.lineTo(baseX + w, y);
+      ctx.closePath(); ctx.fill();
+    }
+  } else {
+    var lw = 2.6 * scale, lh = 1.6 * scale;
+    ctx.fillStyle = '#2e7d32'; ctx.fillRect(baseX - lw/2, baseY - trunkH - lh, lw, lh);
+    ctx.fillStyle = '#3a9e40'; ctx.fillRect(baseX - lw/2 * 0.75, baseY - trunkH - lh * 1.8, lw * 0.75, lh * 0.85);
+  }
+}
 function drawSteve(cx, cy, scale) {
   var u = scale, bob = Math.sin(steveBob) * 0.15 * u, swing = Math.sin(steveBob) * 0.8;
   ctx.save(); ctx.translate(cx, cy + bob);
@@ -376,56 +517,100 @@ function drawSteve(cx, cy, scale) {
  function render(dt) {
   CAM.cx = W / 2; CAM.horizon = H * 0.42; CAM.fov = W * 0.75;
 
-  // Небо с градиентом
-  var sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 40);
-  sky.addColorStop(0, '#4a9be8');
-  sky.addColorStop(1, '#b6e3ff');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, CAM.horizon + 40);
+  // Небо
+  var sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 60);
+  sky.addColorStop(0, '#3e8fe0');
+  sky.addColorStop(0.6, '#8cc9ff');
+  sky.addColorStop(1, '#d7efff');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, CAM.horizon + 60);
+
+  // Туман у горизонта
+  var fogGrad = ctx.createLinearGradient(0, CAM.horizon - 40, 0, CAM.horizon + 60);
+  fogGrad.addColorStop(0, 'rgba(255,255,255,0)');
+  fogGrad.addColorStop(0.5, 'rgba(230,245,255,0.55)');
+  fogGrad.addColorStop(1, 'rgba(230,245,255,0)');
+  ctx.fillStyle = fogGrad; ctx.fillRect(0, CAM.horizon - 40, W, 100);
 
   // Облака
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
   clouds.forEach(function(c){
     var depth = c.z + CAM.camBack;
-    if (depth <= 0.5) { c.z += 100; return; }
+    if (depth <= 0.5) { c.z += 120; return; }
     var scale = CAM.fov / depth;
     var sx = CAM.cx + c.x * scale;
     var sy = CAM.horizon + (CAM.camHeight - c.y) * scale;
-    var w = c.w * scale, h = w * 0.35;
+    var w = c.w * scale, h = c.h * scale;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.fillRect(sx - w/2, sy - h/2, w, h);
+    ctx.fillStyle = 'rgba(220,235,255,0.75)';
+    ctx.fillRect(sx - w/2, sy + h/2 - h*0.3, w, h*0.3);
   });
 
   // Солнце
   var sunX = W * 0.78, sunY = H * 0.13;
-  var sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 55);
-  sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
-  sunGrad.addColorStop(0.4, 'rgba(255,240,150,0.8)');
+  var sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 70);
+  sunGrad.addColorStop(0, 'rgba(255,255,220,1)');
+  sunGrad.addColorStop(0.35, 'rgba(255,240,160,0.9)');
   sunGrad.addColorStop(1, 'rgba(255,240,150,0)');
   ctx.fillStyle = sunGrad;
-  ctx.beginPath(); ctx.arc(sunX, sunY, 55, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(sunX, sunY, 70, 0, Math.PI*2); ctx.fill();
+
+  // Дальние горы (2 слоя)
+  function drawMountains(offsetY, color, snow, count, baseW) {
+    for (var i = 0; i < count; i++) {
+      var cx = W * (0.08 + i * (0.84 / (count - 1)));
+      var h = H * (0.12 + (i % 2) * 0.07);
+      var w = baseW * (0.7 + (i % 3) * 0.15);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx - w/2, CAM.horizon + 40 + offsetY);
+      ctx.lineTo(cx, CAM.horizon + 40 + offsetY - h);
+      ctx.lineTo(cx + w/2, CAM.horizon + 40 + offsetY);
+      ctx.closePath(); ctx.fill();
+      if (snow) {
+        ctx.fillStyle = '#f4fbff';
+        ctx.beginPath();
+        ctx.moveTo(cx - w*0.16, CAM.horizon + 40 + offsetY - h*0.72);
+        ctx.lineTo(cx, CAM.horizon + 40 + offsetY - h);
+        ctx.lineTo(cx + w*0.16, CAM.horizon + 40 + offsetY - h*0.72);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+  drawMountains(-10, '#93a9c2', true, 6, W * 0.2);
+  drawMountains(0, '#6d8299', true, 5, W * 0.26);
 
   // Земля
-  var groundGrad = ctx.createLinearGradient(0, CAM.horizon+30, 0, H);
-  groundGrad.addColorStop(0, '#7fd04a');
-  groundGrad.addColorStop(1, '#3a7e2a');
+  var groundGrad = ctx.createLinearGradient(0, CAM.horizon + 30, 0, H);
+  groundGrad.addColorStop(0, '#86d857');
+  groundGrad.addColorStop(0.5, '#5eb53f');
+  groundGrad.addColorStop(1, '#357a28');
   ctx.fillStyle = groundGrad;
   ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
 
+  // Озеро на горизонте
+  var lakeY = CAM.horizon + 36;
+  var lakeH = H * 0.04;
+  var lakeGrad = ctx.createLinearGradient(0, lakeY, 0, lakeY + lakeH);
+  lakeGrad.addColorStop(0, '#86c8ff');
+  lakeGrad.addColorStop(1, '#4a9be0');
+  ctx.fillStyle = lakeGrad;
+  ctx.fillRect(0, lakeY, W, lakeH);
+
   // Дорожка
-  ctx.fillStyle = '#6bbf3a';
+  ctx.fillStyle = '#9c6c3b';
   ctx.beginPath();
-  ctx.moveTo(CAM.cx - 40, CAM.horizon + 30);
-  ctx.lineTo(CAM.cx + 40, CAM.horizon + 30);
+  ctx.moveTo(CAM.cx - 40, CAM.horizon + 36);
+  ctx.lineTo(CAM.cx + 40, CAM.horizon + 36);
   ctx.lineTo(CAM.cx + W * 0.45, H);
   ctx.lineTo(CAM.cx - W * 0.45, H);
   ctx.closePath(); ctx.fill();
 
-  // Полосы на дорожке
-  for (var i = 0; i < 14; i++) {
+  // Полосы дорожки
+  for (var i = 0; i < 16; i++) {
     var z = ((i * 6) - (worldZ % 6));
     var p1 = project(-3, 0, z), p2 = project(3, 0, z);
     if (!p1 || !p2) continue;
-    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.07)';
     var p3 = project(3, 0, z + 2.5), p4 = project(-3, 0, z + 2.5);
     if (!p3 || !p4) continue;
     ctx.beginPath();
@@ -434,34 +619,51 @@ function drawSteve(cx, cy, scale) {
     ctx.closePath(); ctx.fill();
   }
 
-  // Горы
-  var mountains = [
-    { x:-W*0.28, h:H*0.16, w:W*0.18 },
-    { x:-W*0.12, h:H*0.22, w:W*0.20 },
-    { x: W*0.04, h:H*0.19, w:W*0.18 },
-    { x: W*0.20, h:H*0.15, w:W*0.16 },
-    { x: W*0.34, h:H*0.13, w:W*0.14 }
-  ];
-  mountains.forEach(function(m){
-    ctx.fillStyle = '#7a8fa6';
-    ctx.beginPath();
-    ctx.moveTo(CAM.cx + m.x - m.w/2, CAM.horizon + 40);
-    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
-    ctx.lineTo(CAM.cx + m.x + m.w/2, CAM.horizon + 40);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.moveTo(CAM.cx + m.x - m.w*0.15, CAM.horizon + 40 - m.h*0.72);
-    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
-    ctx.lineTo(CAM.cx + m.x + m.w*0.15, CAM.horizon + 40 - m.h*0.72);
-    ctx.closePath(); ctx.fill();
+  // Трава/цветы вдоль дорожки
+  tufts.forEach(function(t){
+    var depth = t.z - worldZ;
+    var z = ((t.z - worldZ) % 120 + 120) % 120;
+    var dd = z + CAM.camBack;
+    if (dd < 1) return;
+    var scale = CAM.fov / dd;
+    var bx = CAM.cx + t.x * scale;
+    var by = CAM.horizon + CAM.camHeight * scale;
+    var h = t.h * scale * 3;
+    if (t.color) {
+      // цветок
+      ctx.fillStyle = '#2f7d32';
+      ctx.fillRect(bx - 1, by - h, 2, h);
+      ctx.fillStyle = t.color;
+      ctx.fillRect(bx - 4, by - h - 4, 8, 6);
+    } else {
+      // кустик травы
+      ctx.fillStyle = '#5eb53f';
+      ctx.fillRect(bx - 3, by - h * 0.7, 2, h * 0.7);
+      ctx.fillRect(bx, by - h, 2, h);
+      ctx.fillRect(bx + 3, by - h * 0.8, 2, h * 0.8);
+    }
   });
 
-  // Деревья
+  // Камни
+  rocks.forEach(function(r){
+    var z = ((r.z - worldZ) % 120 + 120) % 120;
+    var dd = z + CAM.camBack;
+    if (dd < 1) return;
+    var scale = CAM.fov / dd;
+    var bx = CAM.cx + r.x * scale;
+    var by = CAM.horizon + CAM.camHeight * scale;
+    var s = r.size * scale * 2.2;
+    ctx.fillStyle = '#7a7f88';
+    ctx.fillRect(bx - s/2, by - s, s, s);
+    ctx.fillStyle = '#5e636b';
+    ctx.fillRect(bx - s/2, by - s*0.35, s, s*0.35);
+  });
+
+  // Деревья (сортировка по глубине)
   var drawables = [];
   trees.forEach(function(t){
-    var realZ = ((t.z - worldZ) % 100 + 100) % 100;
-    drawables.push({ x: t.x, realZ: realZ });
+    var realZ = ((t.z - worldZ) % 120 + 120) % 120;
+    drawables.push({ x: t.x, realZ: realZ, scale: t.scale, type: t.type });
   });
   drawables.sort(function(a,b){ return b.realZ - a.realZ; });
   drawables.forEach(function(t){
@@ -470,18 +672,13 @@ function drawSteve(cx, cy, scale) {
     var scale = CAM.fov / depth;
     var baseX = CAM.cx + t.x * scale;
     var baseY = CAM.horizon + CAM.camHeight * scale;
-    var blockW = 1.4 * scale, trunkH = 3 * scale, leavesH = 1.8 * scale;
-    drawBlockColumn(baseX, baseY, blockW * 0.6, trunkH, '#8b5a2b', '#6b4423');
-    ctx.fillStyle = '#2e7d32';
-    ctx.fillRect(baseX - blockW*1.2, baseY - trunkH - leavesH, blockW*2.4, leavesH);
-    ctx.fillStyle = '#3a9e40';
-    ctx.fillRect(baseX - blockW*0.9, baseY - trunkH - leavesH*1.7, blockW*1.8, leavesH*0.8);
+    drawTree(baseX, baseY, t.scale * scale * 0.8, t.type);
   });
 
-  // Стив
+  // Стив (со спины)
   var steveScreen = project(0, 0, 0);
   if (steveScreen) {
-    var steveScale = Math.min(56, Math.max(38, steveScreen.s * 0.55));
+    var steveScale = Math.min(58, Math.max(38, steveScreen.s * 0.55));
     drawSteve(CAM.cx, H * 0.82 + steveYOffset, steveScale);
   }
 
@@ -499,111 +696,7 @@ function drawSteve(cx, cy, scale) {
   var vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.4, W/2, H/2, Math.max(W,H)*0.7);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
   vg.addColorStop(1, 'rgba(0,0,0,0.45)');
-  ctx.fillStyle = vg;
-  ctx.fillRect(0, 0, W, H);
-}
-
-// ================= ФОНОВАЯ ЛАМПОВАЯ МУЗЫКА (Web Audio API) =================
-var musicCtx = null;
-var musicPlaying = false;
-var musicTimer = null;
-var musicMasterGain = null;
-var chordIndex = 0;
-
-// Аккорды в мягкой тональности (Am - F - C - G) — типичная «ламповая» прогрессия
-var CHORDS = [
-  [220.00, 261.63, 329.63], // Am
-  [174.61, 220.00, 261.63], // F
-  [130.81, 164.81, 196.00], // C
-  [196.00, 246.94, 293.66]  // G
-];
-
-function startLampMusic() {
-  if (musicPlaying) return;
-  try {
-    if (!musicCtx) {
-      musicCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (musicCtx.state === 'suspended') musicCtx.resume();
-
-    musicMasterGain = musicCtx.createGain();
-    musicMasterGain.gain.value = 0.0;
-    musicMasterGain.connect(musicCtx.destination);
-    // Плавно нарастаем громкость
-    musicMasterGain.gain.linearRampToValueAtTime(0.14, musicCtx.currentTime + 2);
-
-    musicPlaying = true;
-    playChord();
-    musicTimer = setInterval(playChord, 3200);
-  } catch(e) {
-    console.warn('Music error', e);
-  }
-}
-
-function playChord() {
-  if (!musicPlaying || !musicCtx) return;
-
-  var now = musicCtx.currentTime;
-  var chord = CHORDS[chordIndex % CHORDS.length];
-  chordIndex++;
-
-  // Мягкий пэд (синусоиды с атакой/затуханием)
-  chord.forEach(function(freq, i) {
-    var osc = musicCtx.createOscillator();
-    var gain = musicCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.25, now + 0.6);
-    gain.gain.linearRampToValueAtTime(0.2, now + 2.2);
-    gain.gain.linearRampToValueAtTime(0, now + 3.2);
-
-    osc.connect(gain);
-    gain.connect(musicMasterGain);
-    osc.start(now);
-    osc.stop(now + 3.3);
-  });
-
-  // Мелодическая нота сверху (простая пентатоника)
-  var melodyNotes = [523.25, 587.33, 659.25, 783.99, 880.00];
-  var mfreq = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
-  var mOsc = musicCtx.createOscillator();
-  var mGain = musicCtx.createGain();
-  mOsc.type = 'triangle';
-  mOsc.frequency.value = mfreq;
-
-  mGain.gain.setValueAtTime(0, now + 0.4);
-  mGain.gain.linearRampToValueAtTime(0.09, now + 0.8);
-  mGain.gain.linearRampToValueAtTime(0, now + 2.4);
-
-  mOsc.connect(mGain);
-  mGain.connect(musicMasterGain);
-  mOsc.start(now + 0.4);
-  mOsc.stop(now + 2.5);
-
-  // Мягкий бас
-  var bass = musicCtx.createOscillator();
-  var bGain = musicCtx.createGain();
-  bass.type = 'sine';
-  bass.frequency.value = chord[0] / 2;
-
-  bGain.gain.setValueAtTime(0, now);
-  bGain.gain.linearRampToValueAtTime(0.18, now + 0.3);
-  bGain.gain.linearRampToValueAtTime(0, now + 2.8);
-
-  bass.connect(bGain);
-  bGain.connect(musicMasterGain);
-  bass.start(now);
-  bass.stop(now + 2.9);
-}
-
-function stopLampMusic() {
-  musicPlaying = false;
-  if (musicTimer) clearInterval(musicTimer);
-  if (musicMasterGain && musicCtx) {
-    musicMasterGain.gain.linearRampToValueAtTime(0, musicCtx.currentTime + 0.8);
-  }
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }
 
 // ================= ЦИКЛ =================
@@ -616,10 +709,7 @@ function loop(now) {
     worldZ += speed * dt;
     steveBob += dt * speed * 0.9;
     meters += speed * dt * 0.6;
-    if (meters >= GOAL) {
-      meters = GOAL;
-      onWin();
-    }
+    if (meters >= GOAL) { meters = GOAL; onWin(); }
     updateHUD();
   } else {
     steveBob += dt * 2;
@@ -635,28 +725,16 @@ function onWin() {
   running = false;
   wins++;
   try { localStorage.setItem('steve_wins', String(wins)); } catch(e) {}
-
-  beep(880, 0.15);
-  setTimeout(function(){ beep(1100, 0.15); }, 150);
-  setTimeout(function(){ beep(1400, 0.25); }, 300);
-
+  beep(880, 0.15); setTimeout(function(){ beep(1100, 0.15); }, 150); setTimeout(function(){ beep(1400, 0.25); }, 300);
   showBanner('🏆 ПОБЕДА #' + wins, 'win');
   addFeed('🏆 Победа #' + wins + '! 100 000 м пройдено', 'sub');
   updateHUD();
-
-  for (var i = 0; i < 60; i++) {
-    spawnParticles(W/2 + (Math.random()-0.5)*W*0.6, H*0.5, '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'), 1);
-  }
-
+  for (var i = 0; i < 60; i++) spawnParticles(W/2 + (Math.random()-0.5)*W*0.6, H*0.5, '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'), 1);
   if (wins >= WINS_NEEDED) {
-    setTimeout(function() {
-      victoryOverlay.style.display = 'flex';
-      stopLampMusic();
-    }, 1400);
+    setTimeout(function(){ victoryOverlay.style.display = 'flex'; stopLampMusic(); }, 1400);
     return;
   }
-
-  setTimeout(function() {
+  setTimeout(function(){
     if (wins >= WINS_NEEDED) return;
     meters = 0; worldZ = 0;
     updateHUD();
@@ -666,12 +744,11 @@ function onWin() {
   }, 1800);
 }
 
-// ================= БУСТЫ =================
+// ================= БУСТЫ / СБРОС =================
 function doJump(amount, reason, type) {
   meters += amount;
   if (meters < 0) meters = 0;
   if (meters > GOAL) meters = GOAL;
-
   if (amount >= 0) {
     steveYOffset = -amount * 0.004 - 12;
     showBanner('+' + amount + ' м', 'plus');
@@ -685,12 +762,8 @@ function doJump(amount, reason, type) {
   }
   addFeed((amount >= 0 ? '+' : '') + amount + ' м — ' + reason, type);
   updateHUD();
-
-  if (meters >= GOAL && running) {
-    onWin();
-  }
+  if (meters >= GOAL && running) onWin();
 }
-
 function resetProgress(reason) {
   meters = 0; worldZ = 0;
   updateHUD();
@@ -702,34 +775,33 @@ function resetProgress(reason) {
 
 // ================= СТАРТ / ДЕМО =================
 function startGame() {
-  running = true;
-  meters = 0;
-  likeBuffer = 0;
-  steveYOffset = 0;
-  worldZ = 0;
+  running = true; meters = 0; likeBuffer = 0; steveYOffset = 0; worldZ = 0;
   updateHUD();
   startScreen.style.display = 'none';
   victoryOverlay.style.display = 'none';
   setStatus('✅ Игра запущена', 'ok');
-  startLampMusic(); // запускаем музыку при старте
+  startLampMusic();
 }
-
 demoBtn.addEventListener('click', function() {
   elStatus.textContent = 'Запуск демо...';
   startGame();
   addFeed('▶ Демо-режим запущен', 'sub');
   if (demoInterval) clearInterval(demoInterval);
+  var demoUsers = ['maya', 'dima', 'kate', 'leo', 'max', 'sonya'];
   demoInterval = setInterval(function() {
     if (!running) return;
     var r = Math.random();
+    var demoUser = demoUsers[Math.floor(Math.random() * demoUsers.length)];
     if (r < 0.4) {
-      likeBuffer += 25;
+      var cnt = 25;
+      likeBuffer += cnt;
+      addLikeToLeader(demoUser, cnt);
       if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (демо)', 'like'); }
-      else addFeed('+25 лайков (демо)', 'like');
+      else addFeed('+' + cnt + ' лайков от ' + demoUser + ' (демо)', 'like');
     }
-    else if (r < 0.55) doJump(500, 'Роза (демо)', 'gift');
-    else if (r < 0.68) doJump(1500, 'Пончик (демо)', 'gift');
-    else if (r < 0.76) doJump(2500, 'Сердце из рук (демо)', 'gift');
+    else if (r < 0.55) doJump(500, 'Роза от ' + demoUser + ' (демо)', 'gift');
+    else if (r < 0.68) doJump(1500, 'Пончик от ' + demoUser + ' (демо)', 'gift');
+    else if (r < 0.76) doJump(2500, 'Сердце из рук от ' + demoUser + ' (демо)', 'gift');
     else if (r < 0.83) doJump(-100, 'Подписка (демо)', 'bad');
     else if (r < 0.89) doJump(-500, 'Подарок GG (демо)', 'bad');
     else if (r < 0.94) doJump(-1500, 'Диско-шляпа (демо)', 'bad');
@@ -745,9 +817,7 @@ connectBtn.addEventListener('click', function() {
   connectBtn.disabled = true;
   setStatus('Подключение к серверу...');
   elStatus.textContent = 'Стучимся на ' + WS_URL;
-
   if (ws) { try { ws.close(); } catch(e){} }
-
   var timeout = setTimeout(function() {
     if (!running) {
       setStatus('❌ Сервер не ответил за 8 сек', 'err');
@@ -755,7 +825,6 @@ connectBtn.addEventListener('click', function() {
       connectBtn.disabled = false;
     }
   }, 8000);
-
   try {
     ws = new WebSocket(WS_URL);
     ws.onopen = function() {
@@ -777,32 +846,18 @@ connectBtn.addEventListener('click', function() {
     connectBtn.disabled = false;
   }
 });
-
 function handleEvent(d) {
-  if (d.type === 'connected') {
-    setStatus('✅ Подключено к @' + d.username, 'ok');
-    startGame();
-    reconnectBtn.style.display = 'block';
-    return;
-  }
+  if (d.type === 'connected') { setStatus('✅ Подключено к @' + d.username, 'ok'); startGame(); reconnectBtn.style.display = 'block'; return; }
   if (d.type === 'status') { setStatus(d.text); return; }
-  if (d.type === 'error') {
-    setStatus('❌ ' + d.message, 'err');
-    elStatus.textContent = 'Ошибка: ' + d.message;
-    connectBtn.disabled = false;
-    return;
-  }
+  if (d.type === 'error') { setStatus('❌ ' + d.message, 'err'); elStatus.textContent = 'Ошибка: ' + d.message; connectBtn.disabled = false; return; }
   var user = d.user || 'зритель';
 
   if (d.type === 'like') {
     var cnt = d.count || 1;
     likeBuffer += cnt;
-    if (likeBuffer >= 100) {
-      likeBuffer -= 100;
-      doJump(100, '100 лайков (' + user + ')', 'like');
-    } else {
-      addFeed('+' + cnt + ' лайк(ов) от ' + user, 'like');
-    }
+    addLikeToLeader(user, cnt);
+    if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (' + user + ')', 'like'); }
+    else addFeed('+' + cnt + ' лайк(ов) от ' + user, 'like');
     return;
   }
   if (d.type === 'follow') { doJump(-100, 'Подписка от ' + user, 'bad'); return; }
@@ -813,53 +868,33 @@ function handleEvent(d) {
     var rawName = d.giftName || '';
     var name = rawName.toLowerCase();
     var dCount = (d.diamondCount || 1) * (d.repeatCount || 1);
-
-    if (name.indexOf('galaxy') >= 0 || name.indexOf('галактик') >= 0 || dCount >= 1000) {
-      resetProgress('Галактика от ' + user);
-    }
-    else if (name.indexOf('сердце из рук') >= 0 || name.indexOf('heart') >= 0 || name.indexOf('hands') >= 0) {
-      doJump(2500, 'Сердце из рук от ' + user, 'gift');
-    }
-    else if (name.indexOf('пончик') >= 0 || name.indexOf('donut') >= 0 || name.indexOf('çörek') >= 0) {
-      doJump(1500, 'Пончик от ' + user, 'gift');
-    }
-    else if (name.indexOf('роза') >= 0 || name.indexOf('rose') >= 0 || name.indexOf('gül') >= 0) {
-      doJump(500, 'Роза от ' + user, 'gift');
-    }
-    else if (name.indexOf('шляпа') >= 0 || name.indexOf('hat') >= 0 || name.indexOf('mustache') >= 0 || name.indexOf('усы') >= 0) {
-      doJump(-1500, 'Диско-шляпа от ' + user, 'bad');
-    }
-    else if (name === 'gg' || name.indexOf('gg') >= 0) {
-      doJump(-500, 'Подарок GG от ' + user, 'bad');
-    }
-    else if (name.indexOf('мишк') >= 0 || name.indexOf('медвед') >= 0 || name.indexOf('bear') >= 0 || name.indexOf('panda') >= 0 || name.indexOf('панда') >= 0) {
-      doJump(-2500, 'Мишка/Панда от ' + user, 'bad');
-    }
-    else {
-      var m = Math.max(50, Math.min(500, dCount * 5));
-      doJump(m, (rawName || 'Подарок') + ' от ' + user, 'gift');
-    }
+    if (name.indexOf('galaxy') >= 0 || name.indexOf('галактик') >= 0 || dCount >= 1000) resetProgress('Галактика от ' + user);
+    else if (name.indexOf('сердце из рук') >= 0 || name.indexOf('heart') >= 0 || name.indexOf('hands') >= 0) doJump(2500, 'Сердце из рук от ' + user, 'gift');
+    else if (name.indexOf('пончик') >= 0 || name.indexOf('donut') >= 0 || name.indexOf('çörek') >= 0) doJump(1500, 'Пончик от ' + user, 'gift');
+    else if (name.indexOf('роза') >= 0 || name.indexOf('rose') >= 0 || name.indexOf('gül') >= 0) doJump(500, 'Роза от ' + user, 'gift');
+    else if (name.indexOf('шляпа') >= 0 || name.indexOf('hat') >= 0 || name.indexOf('mustache') >= 0 || name.indexOf('усы') >= 0) doJump(-1500, 'Диско-шляпа от ' + user, 'bad');
+    else if (name === 'gg' || name.indexOf('gg') >= 0) doJump(-500, 'Подарок GG от ' + user, 'bad');
+    else if (name.indexOf('мишк') >= 0 || name.indexOf('медвед') >= 0 || name.indexOf('bear') >= 0 || name.indexOf('panda') >= 0 || name.indexOf('панда') >= 0) doJump(-2500, 'Мишка/Панда от ' + user, 'bad');
+    else { var m = Math.max(50, Math.min(500, dCount * 5)); doJump(m, (rawName || 'Подарок') + ' от ' + user, 'gift'); }
   }
 }
 
-reconnectBtn.addEventListener('click', function() {
-  reconnectBtn.style.display = 'none';
-  connectBtn.disabled = false;
-  connectBtn.click();
-});
-inputUser.addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') connectBtn.click();
-});
+reconnectBtn.addEventListener('click', function() { reconnectBtn.style.display='none'; connectBtn.disabled=false; connectBtn.click(); });
+inputUser.addEventListener('keydown', function(e) { if (e.key === 'Enter') connectBtn.click(); });
 
 restartAllBtn.addEventListener('click', function() {
   wins = 0;
   try { localStorage.setItem('steve_wins', '0'); } catch(e) {}
+  likeLeaders = {};
+  try { localStorage.setItem('steve_like_leaders', '{}'); } catch(e) {}
+  renderTopLikers();
   meters = 0; worldZ = 0;
   victoryOverlay.style.display = 'none';
   startScreen.style.display = 'flex';
   updateHUD();
 });
 
+renderTopLikers();
 updateHUD();
 </script>
 </body>
