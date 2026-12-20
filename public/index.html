@@ -25,7 +25,7 @@
   .feed-item.comment { border-color:#aaa; }
   @keyframes fadeIn { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:none;} }
 
-  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:150px; line-height:1.3; }
+  #status-bar { position:absolute; top:44px; left:10px; z-index:4; background:rgba(0,0,0,.75); padding:4px 8px; border-radius:5px; font-size:10px; color:#ffcc00; border:1px solid #444; max-width:160px; line-height:1.3; }
   #status-bar.ok { color:#00ff88; border-color:#00aa44; } #status-bar.err { color:#ff5555; border-color:#aa2222; }
 
   .side-panel { position:absolute; top:80px; width:142px; z-index:4; background:rgba(0,0,0,.78); border:2px solid #444; border-radius:10px; padding:6px 4px; display:flex; flex-direction:column; gap:3px; pointer-events:none; }
@@ -61,9 +61,12 @@
   #boost-banner.plus { color:#00ff88; background:rgba(0,60,30,.85); border:2px solid #00ff88; }
   #boost-banner.minus { color:#ff5555; background:rgba(60,0,0,.85); border:2px solid #ff5555; }
   #boost-banner.reset { color:#ffcc00; background:rgba(60,50,0,.85); border:2px solid #ffcc00; }
+
+  #js-error { position:absolute; top:0; left:0; right:0; background:#c00; color:#fff; font-size:12px; padding:8px; z-index:999; display:none; word-break:break-word; }
 </style>
 </head>
 <body>
+<div id="js-error"></div>
 <div id="game-wrap">
   <canvas id="game"></canvas>
 
@@ -103,7 +106,7 @@
   <div id="start-screen">
     <h1>🟩 Стив Бежит<br>100 000 метров 3D</h1>
     <p>Введи TikTok username стримера (без @).<br>Сервер сам слушает эфир.</p>
-    <input id="username" placeholder="TikTok username (без @)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+    <input id="username" placeholder="TikTok username (без @)" value="mextareezz" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
     <button id="connect-btn">Подключить TikTok</button>
     <button id="demo-btn" style="background:#ffcc00;">Демо-режим</button>
     <div id="status"></div>
@@ -111,56 +114,339 @@
 </div>
 
 <script>
-const GOAL = 100000;
-const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+window.onerror = function(msg, url, line) {
+  var e = document.getElementById('js-error');
+  e.style.display = 'block';
+  e.textContent = 'ОШИБКА JS: ' + msg + ' (строка ' + line + ')';
+};
 
-let likeBuffer = 0;
-let meters = 0, running = false, ws = null, demoInterval = null;
+var GOAL = 100000;
+var WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
 
-const elMeters = document.getElementById('meters');
-const elBar = document.getElementById('progress-bar');
-const elBarText = document.getElementById('progress-text');
-const elFeed = document.getElementById('feed');
-const elStatus = document.getElementById('status');
-const elStatusBar = document.getElementById('status-bar');
-const startScreen = document.getElementById('start-screen');
-const connectBtn = document.getElementById('connect-btn');
-const demoBtn = document.getElementById('demo-btn');
-const inputUser = document.getElementById('username');
-const reconnectBtn = document.getElementById('reconnect-btn');
-const boostBanner = document.getElementById('boost-banner');
+var likeBuffer = 0;
+var meters = 0, running = false, ws = null, demoInterval = null;
 
-function setStatus(t, c='') { elStatusBar.textContent = t; elStatusBar.className = c; }
-function addFeed(text, type='') {
-  const div = document.createElement('div');
-  div.className = 'feed-item ' + type;
+var elMeters = document.getElementById('meters');
+var elBar = document.getElementById('progress-bar');
+var elBarText = document.getElementById('progress-text');
+var elFeed = document.getElementById('feed');
+var elStatus = document.getElementById('status');
+var elStatusBar = document.getElementById('status-bar');
+var startScreen = document.getElementById('start-screen');
+var connectBtn = document.getElementById('connect-btn');
+var demoBtn = document.getElementById('demo-btn');
+var inputUser = document.getElementById('username');
+var reconnectBtn = document.getElementById('reconnect-btn');
+var boostBanner = document.getElementById('boost-banner');
+
+function setStatus(t, c) {
+  elStatusBar.textContent = t;
+  elStatusBar.className = c || '';
+}
+function addFeed(text, type) {
+  var div = document.createElement('div');
+  div.className = 'feed-item ' + (type || '');
   div.textContent = text;
-  elFeed.prepend(div);
-  while (elFeed.children.length > 4) elFeed.lastChild.remove();
-  setTimeout(() => { div.style.opacity='0'; div.style.transition='.5s'; }, 3200);
-  setTimeout(() => div.remove(), 3800);
+  elFeed.insertBefore(div, elFeed.firstChild);
+  while (elFeed.children.length > 4) elFeed.removeChild(elFeed.lastChild);
+  setTimeout(function() { div.style.opacity = '0'; div.style.transition = '.5s'; }, 3200);
+  setTimeout(function() { if (div.parentNode) div.parentNode.removeChild(div); }, 3800);
 }
 function showBanner(text, kind) {
   boostBanner.textContent = text;
   boostBanner.className = 'show ' + kind;
   clearTimeout(showBanner._t);
-  showBanner._t = setTimeout(() => { boostBanner.className = ''; }, 1100);
+  showBanner._t = setTimeout(function() { boostBanner.className = ''; }, 1100);
 }
 function updateHUD() {
-  elMeters.textContent = `${meters>=0?'+':''}${Math.floor(meters).toLocaleString('ru')} м`;
+  elMeters.textContent = (meters >= 0 ? '+' : '') + Math.floor(meters).toLocaleString('ru') + ' м';
   elMeters.classList.toggle('negative', meters < 0);
-  elBar.style.width = Math.min(100,(meters/GOAL)*100)+'%';
-  elBarText.textContent = `${Math.floor(meters).toLocaleString('ru')} / ${GOAL.toLocaleString('ru')} м`;
+  elBar.style.width = Math.min(100, (meters / GOAL) * 100) + '%';
+  elBarText.textContent = Math.floor(meters).toLocaleString('ru') + ' / ' + GOAL.toLocaleString('ru') + ' м';
 }
 
-// ================= PSEUDO-3D =================
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-let W = 0, H = 0, DPR = 1;
+// ===== CANVAS ПСЕВДО-3D =====
+var canvas = document.getElementById('game');
+var ctx = canvas.getContext('2d');
+var W = 0, H = 0, DPR = 1;
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth; H = window.innerHeight;
   canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+var CAM = { cx: 0, horizon: 0, fov: 420, camHeight: 4.5, camBack: 9 };
+function project(x, y, z) {
+  var depth = z + CAM.camBack;
+  if (depth <= 0.1) return null;
+  var scale = CAM.fov / depth;
+  return { x: CAM.cx + x * scale, y: CAM.horizon + (CAM.camHeight - y) * scale, s: scale };
+}
+
+var worldZ = 0, steveBob = 0, steveYOffset = 0;
+
+var trees = [];
+for (var i = 0; i < 14; i++) trees.push({ x: (Math.random() > 0.5 ? 1 : -1) * (9 + Math.random() * 12), z: Math.random() * 100 });
+var clouds = [];
+for (var i = 0; i < 7; i++) clouds.push({ x: (Math.random() - 0.5) * 60, y: 16 + Math.random() * 8, z: Math.random() * 100, w: 8 + Math.random() * 8 });
+var particles = [];
+function spawnParticles(x, y, color, count) {
+  for (var i = 0; i < count; i++) particles.push({
+    x: x, y: y,
+    vx: (Math.random() - 0.5) * 260,
+    vy: -Math.random() * 220 - 40,
+    life: 0.9 + Math.random() * 0.4, color: color
+  });
+}
+
+function drawBlockColumn(screenX, screenY, width, height, colorTop, colorSide) {
+  ctx.fillStyle = colorSide;
+  ctx.fillRect(screenX - width/2, screenY - height, width, height);
+  ctx.fillStyle = colorTop;
+  ctx.beginPath();
+  ctx.moveTo(screenX - width/2, screenY - height);
+  ctx.lineTo(screenX, screenY - height - width * 0.35);
+  ctx.lineTo(screenX + width/2, screenY - height);
+  ctx.lineTo(screenX, screenY - height + width * 0.35);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawSteve(cx, cy, scale) {
+  var u = scale;
+  var bob = Math.sin(steveBob) * 0.15 * u;
+  var swing = Math.sin(steveBob) * 0.8;
+  ctx.save();
+  ctx.translate(cx, cy + bob);
+
+  ctx.fillStyle = '#3f3fb5';
+  ctx.save(); ctx.translate(-0.45*u, -1.35*u); ctx.rotate(swing * 0.5);
+  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
+  ctx.fillStyle = '#3f3fb5';
+  ctx.save(); ctx.translate(0.45*u, -1.35*u); ctx.rotate(-swing * 0.5);
+  ctx.fillRect(-0.38*u, 0, 0.78*u, 1.5*u); ctx.fillStyle = '#333'; ctx.fillRect(-0.42*u, 1.4*u, 0.85*u, 0.32*u); ctx.restore();
+
+  ctx.fillStyle = '#2bb8c4';
+  ctx.fillRect(-0.85*u, -3.35*u, 1.7*u, 2.0*u);
+
+  ctx.fillStyle = '#2bb8c4';
+  ctx.save(); ctx.translate(-1.22*u, -3.0*u); ctx.rotate(-swing * 0.7);
+  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
+  ctx.fillStyle = '#2bb8c4';
+  ctx.save(); ctx.translate(1.22*u, -3.0*u); ctx.rotate(swing * 0.7);
+  ctx.fillRect(-0.32*u, 0, 0.65*u, 0.9*u); ctx.fillStyle = '#c68642'; ctx.fillRect(-0.3*u, 0.85*u, 0.6*u, 1.15*u); ctx.restore();
+
+  ctx.fillStyle = '#c68642';
+  ctx.fillRect(-0.75*u, -4.85*u, 1.5*u, 1.5*u);
+  ctx.fillStyle = '#3d2a1a';
+  ctx.fillRect(-0.8*u, -4.85*u, 1.6*u, 1.15*u);
+  ctx.fillRect(-0.82*u, -4.9*u, 1.64*u, 0.45*u);
+  ctx.restore();
+}
+
+function render(dt) {
+  CAM.cx = W / 2;
+  CAM.horizon = H * 0.42;
+  CAM.fov = W * 0.75;
+
+  var sky = ctx.createLinearGradient(0, 0, 0, CAM.horizon + 40);
+  sky.addColorStop(0, '#5cb3ff');
+  sky.addColorStop(1, '#b6e3ff');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, CAM.horizon + 40);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  clouds.forEach(function(c) {
+    var depth = c.z + CAM.camBack;
+    if (depth <= 0.5) { c.z += 100; return; }
+    var scale = CAM.fov / depth;
+    var sx = CAM.cx + c.x * scale;
+    var sy = CAM.horizon + (CAM.camHeight - c.y) * scale;
+    var w = c.w * scale, h = w * 0.35;
+    ctx.fillRect(sx - w/2, sy - h/2, w, h);
+  });
+
+  var sunX = W * 0.78, sunY = H * 0.13;
+  var sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 55);
+  sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
+  sunGrad.addColorStop(0.4, 'rgba(255,240,150,0.8)');
+  sunGrad.addColorStop(1, 'rgba(255,240,150,0)');
+  ctx.fillStyle = sunGrad;
+  ctx.beginPath(); ctx.arc(sunX, sunY, 55, 0, Math.PI*2); ctx.fill();
+
+  var groundGrad = ctx.createLinearGradient(0, CAM.horizon + 30, 0, H);
+  groundGrad.addColorStop(0, '#7fd04a');
+  groundGrad.addColorStop(1, '#4a9e3a');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, CAM.horizon + 30, W, H - CAM.horizon - 30);
+
+  ctx.fillStyle = '#6bbf3a';
+  ctx.beginPath();
+  ctx.moveTo(CAM.cx - 40, CAM.horizon + 30);
+  ctx.lineTo(CAM.cx + 40, CAM.horizon + 30);
+  ctx.lineTo(CAM.cx + W * 0.45, H);
+  ctx.lineTo(CAM.cx - W * 0.45, H);
+  ctx.closePath(); ctx.fill();
+
+  for (var i = 0; i < 14; i++) {
+    var z = ((i * 6) - (worldZ % 6));
+    var p1 = project(-3, 0, z), p2 = project(3, 0, z);
+    if (!p1 || !p2) continue;
+    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+    var p3 = project(3, 0, z + 2.5), p4 = project(-3, 0, z + 2.5);
+    if (!p3 || !p4) continue;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+    ctx.closePath(); ctx.fill();
+  }
+
+  var mountains = [
+    { x:-W*0.28, h:H*0.16, w:W*0.18 },
+    { x:-W*0.12, h:H*0.22, w:W*0.20 },
+    { x: W*0.04, h:H*0.19, w:W*0.18 },
+    { x: W*0.20, h:H*0.15, w:W*0.16 },
+    { x: W*0.34, h:H*0.13, w:W*0.14 }
+  ];
+  mountains.forEach(function(m) {
+    ctx.fillStyle = '#7a8fa6';
+    ctx.beginPath();
+    ctx.moveTo(CAM.cx + m.x - m.w/2, CAM.horizon + 40);
+    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
+    ctx.lineTo(CAM.cx + m.x + m.w/2, CAM.horizon + 40);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(CAM.cx + m.x - m.w*0.15, CAM.horizon + 40 - m.h*0.72);
+    ctx.lineTo(CAM.cx + m.x, CAM.horizon + 40 - m.h);
+    ctx.lineTo(CAM.cx + m.x + m.w*0.15, CAM.horizon + 40 - m.h*0.72);
+    ctx.closePath(); ctx.fill();
+  });
+
+  var drawables = [];
+  trees.forEach(function(t) {
+    var realZ = ((t.z - worldZ) % 100 + 100) % 100;
+    drawables.push({ x: t.x, realZ: realZ });
+  });
+  drawables.sort(function(a, b) { return b.realZ - a.realZ; });
+  drawables.forEach(function(t) {
+    var depth = t.realZ + CAM.camBack;
+    if (depth <= 0.5) return;
+    var scale = CAM.fov / depth;
+    var baseX = CAM.cx + t.x * scale;
+    var baseY = CAM.horizon + CAM.camHeight * scale;
+    var blockW = 1.4 * scale, trunkH = 3 * scale, leavesH = 1.8 * scale;
+    drawBlockColumn(baseX, baseY, blockW * 0.6, trunkH, '#8b5a2b', '#6b4423');
+    ctx.fillStyle = '#2e7d32';
+    ctx.fillRect(baseX - blockW*1.2, baseY - trunkH - leavesH, blockW*2.4, leavesH);
+    ctx.fillStyle = '#3a9e40';
+    ctx.fillRect(baseX - blockW*0.9, baseY - trunkH - leavesH*1.7, blockW*1.8, leavesH*0.8);
+  });
+
+  var steveScreen = project(0, 0, 0);
+  if (steveScreen) {
+    var steveScale = Math.min(56, Math.max(38, steveScreen.s * 0.55));
+    drawSteve(CAM.cx, H * 0.82 + steveYOffset, steveScale);
+  }
+
+  for (var i = particles.length - 1; i >= 0; i--) {
+    var p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.min(1, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 5, 5);
+  }
+  ctx.globalAlpha = 1;
+}
+
+var lastT = performance.now();
+function loop(now) {
+  var dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  if (running) {
+    var speed = 14 + (meters / GOAL) * 30;
+    worldZ += speed * dt;
+    steveBob += dt * speed * 0.9;
+    meters += speed * dt * 0.6;
+    if (meters >= GOAL) {
+      meters = GOAL; running = false;
+      addFeed('🏆 ПОБЕДА! 100 000 м', 'sub');
+      showBanner('🏆 ПОБЕДА!', 'plus');
+    }
+    updateHUD();
+  } else {
+    steveBob += dt * 2;
+  }
+
+  steveYOffset += (0 - steveYOffset) * 0.1;
+  render(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function doJump(amount, reason, type) {
+  meters += amount;
+  if (meters < 0) meters = 0;
+  if (meters > GOAL) meters = GOAL;
+  if (amount >= 0) {
+    steveYOffset = -amount * 0.004 - 12;
+    showBanner('+' + amount + ' м', 'plus');
+    spawnParticles(CAM.cx, H * 0.78, '#00ff88', 18);
+  } else {
+    steveYOffset = 14;
+    showBanner(amount + ' м', 'minus');
+    spawnParticles(CAM.cx, H * 0.78, '#ff3333', 18);
+  }
+  addFeed((amount>=0?'+':'') + amount + ' м — ' + reason, type);
+  updateHUD();
+  if (meters >= GOAL && running) {
+    running = false; addFeed('🏆 ПОБЕДА!', 'sub'); showBanner('🏆 ПОБЕДА!', 'plus');
+  }
+}
+
+function resetProgress(reason) {
+  meters = 0; worldZ = 0;
+  updateHUD();
+  showBanner('🔄 СБРОС!', 'reset');
+  addFeed('0 м — ' + reason, 'bad');
+  spawnParticles(CAM.cx, H * 0.78, '#ffcc00', 28);
+}
+
+// ===== ГЛАВНОЕ: ЗАПУСК ИГРЫ =====
+function startGame() {
+  running = true;
+  meters = 0;
+  likeBuffer = 0;
+  steveYOffset = 0;
+  worldZ = 0;
+  updateHUD();
+  startScreen.style.display = 'none';
+  setStatus('✅ Игра запущена', 'ok');
+}
+
+// ===== КНОПКА ДЕМО =====
+demoBtn.addEventListener('click', function() {
+  elStatus.textContent = 'Запуск демо...';
+  startGame();
+  addFeed('▶ Демо-режим запущен', 'sub');
+
+  if (demoInterval) clearInterval(demoInterval);
+  demoInterval = setInterval(function() {
+    if (!running) return;
+    var r = Math.random();
+    if (r < 0.4) {
+      likeBuffer += 25;
+      if (likeBuffer >= 100) { likeBuffer -= 100; doJump(100, '100 лайков (демо)', 'like'); }
+      else addFeed('+25 лайков (демо)', 'like');
+    }
+    else if (r < 0.55) doJump(500, 'Роза (демо)', 'gift');
+    else if (r < 0.68) doJump(1500, 'Пончик (демо)', 'gift');
+    else if (r < 0.76) doJump(2500, 'Сердце из рук (anvas.height = H * DPR;
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
